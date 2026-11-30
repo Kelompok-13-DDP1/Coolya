@@ -20,8 +20,24 @@
       </nav>
 
       <div class="account-nav">
-        <a class="button button-quiet button-small" href="{% url 'login' %}">Masuk</a>
-        <a class="button button-primary button-small" href="#">Daftar</a>
+        {% if user.is_authenticated %}
+        <span>Halo, {{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="button button-quiet button-small" type="submit">
+            Keluar
+          </button>
+        </form>
+        {% else %}
+        <a class="button button-quiet button-small" href="{% url 'login' %}"
+          >Masuk</a
+        >
+        <a
+          class="button button-primary button-small"
+          href="{% url 'register' %}"
+          >Daftar</a
+        >
+        {% endif %}
       </div>
     </header>
 
@@ -72,7 +88,10 @@
       </section>
 
       <section class="feature-grid">
-        <a class="feature-card feature-peach" href="{% url 'notifications:create' %}">
+        <a
+          class="feature-card feature-peach"
+          href="{% url 'notifications:create' %}"
+        >
           <span class="feature-index">01 / PENGINGAT</span>
           <span class="feature-icon">◷</span>
           <h3>Jadwal ke WhatsApp</h3>
@@ -88,7 +107,10 @@
           <span class="feature-link">Cari barang ↗</span>
         </a>
 
-        <a class="feature-card feature-lilac" href="{% url 'participation:dashboard' %}">
+        <a
+          class="feature-card feature-lilac"
+          href="{% url 'participation:dashboard' %}"
+        >
           <span class="feature-index">03 / KOLABORASI</span>
           <span class="feature-icon">◎</span>
           <h3>Kerja kelompok</h3>
