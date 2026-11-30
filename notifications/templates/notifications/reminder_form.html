@@ -1,63 +1,75 @@
 {% load static %}
 <!doctype html>
 <html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if reminder %}Ubah{% else %}Buat{% endif %} pengingat · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {% if reminder %}Ubah{% else %}Buat{% endif %} pengingat · CoolYa!
+    </title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+  </head>
+  <body>
     <header class="site-header">
-        <a class="brand" href="/">
-            <span class="brand-mark">C</span><span>CoolYa!</span>
-        </a>
-        <nav class="main-nav">
-            <a href="/">Beranda</a>
-            <a href="{% url 'notifications:list' %}">Pengingat</a>
-        </nav>
-        <div class="account-nav">
-            <span class="account-name">Halo, {{ request.user.username }}</span>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="button button-quiet button-small" type="submit">Keluar</button>
-            </form>
-        </div>
+      <a class="brand" href="/">
+        <span class="brand-mark">C</span><span>CoolYa!</span>
+      </a>
+      <nav class="main-nav">
+        <a href="/">Beranda</a>
+        <a href="{% url 'notifications:list' %}">Pengingat</a>
+      </nav>
+      <div class="account-nav">
+        <span class="account-name">Halo, {{ request.user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="button button-quiet button-small" type="submit">
+            Keluar
+          </button>
+        </form>
+      </div>
     </header>
 
     <main class="page-wrap">
-        <a class="back-link" href="{% url 'notifications:list' %}">← Kembali ke pengingat</a>
+      <a class="back-link" href="{% url 'notifications:list' %}"
+        >← Kembali ke pengingat</a
+      >
 
-        <section class="form-shell narrow">
-            <p class="eyebrow">JADWAL WHATSAPP</p>
-            <h1>{% if reminder %}Ubah pengingat{% else %}Atur jadwal{% endif %}</h1>
-            <p class="muted">Waktu yang dimasukkan memakai waktu Indonesia Barat (WIB).</p>
+      <section class="form-shell narrow">
+        <p class="eyebrow">JADWAL WHATSAPP</p>
+        <h1>{% if reminder %}Ubah pengingat{% else %}Atur jadwal{% endif %}</h1>
+        <p class="muted">
+          Waktu yang dimasukkan memakai waktu Indonesia Barat (WIB).
+        </p>
 
-            <form method="post" class="form-stack">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
-                {% for field in form %}
-                    <p>
-                        {{ field.label_tag }}
-                        {{ field }}
-                        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-                        {{ field.errors }}
-                    </p>
-                {% endfor %}
-                <div class="form-actions">
-                    <button class="button button-primary" type="submit">
-                        {% if reminder %}Simpan perubahan{% else %}Simpan pengingat{% endif %}
-                    </button>
-                    <a class="button button-quiet" href="{% url 'notifications:list' %}">Batal</a>
-                </div>
-            </form>
-            <p class="form-hint">Pengingat akan dikirim setelah worker notifikasi berjalan dan WhatsApp Cloud API sudah dikonfigurasi.</p>
-        </section>
+        <form method="post" class="form-stack">
+          {% csrf_token %} {{ form.non_field_errors }} {% for field in form %}
+          <p>
+            {{ field.label_tag }} {{ field }} {% if field.help_text %}<span
+              class="helptext"
+              >{{ field.help_text }}</span
+            >{% endif %} {{ field.errors }}
+          </p>
+          {% endfor %}
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">
+              {% if reminder %} Simpan perubahan {% else %} Simpan pengingat
+              {%endif %}
+            </button>
+            <a class="button button-quiet" href="{% url 'notifications:list' %}"
+              >Batal</a
+            >
+          </div>
+        </form>
+        <p class="form-hint">
+          Pengingat akan dikirim setelah worker notifikasi berjalan dan WhatsApp
+          Cloud API sudah dikonfigurasi.
+        </p>
+      </section>
     </main>
 
     <footer class="site-footer">
-        <span>CoolYa!</span>
-        <span>Periksa nomor dan waktu sebelum menyimpan.</span>
+      <span>CoolYa!</span>
+      <span>Periksa nomor dan waktu sebelum menyimpan.</span>
     </footer>
-</body>
+  </body>
 </html>
