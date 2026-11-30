@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buat pengingat</title>
+</head>
+<body>
+    <h1>Buat pengingat</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Simpan pengingat</button>
+    </form>
+
+    <p>
+        <a href="{% url 'notifications:list' %}">Kembali ke daftar</a>
+    </p>
+</body>
+</html>
