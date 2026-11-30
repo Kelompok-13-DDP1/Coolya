@@ -1256,3 +1256,237 @@ h3 {
 .item-card-actions .inline-form {
   margin: 0;
 }
+
+/* Animasi masuk untuk komponen di seluruh halaman */
+@keyframes coolya-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-header,
+.hero-copy,
+.hero-art,
+.section-heading,
+.feature-card,
+.item-card,
+.form-shell,
+.panel,
+.group-row,
+.leaderboard li,
+.record-card,
+.quiz-card,
+.game-board,
+.choice-row,
+.score-result,
+.reminder-card,
+.empty-state,
+.message,
+.site-footer {
+  animation: coolya-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.hero-copy {
+  animation-delay: 100ms;
+}
+
+.hero-art {
+  animation-delay: 180ms;
+}
+
+.section-heading {
+  animation-delay: 240ms;
+}
+
+/* Kartu muncul bergantian */
+.feature-card:nth-child(1),
+.item-card:nth-child(1),
+.leaderboard li:nth-child(1),
+.choice-row:nth-child(1) {
+  animation-delay: 300ms;
+}
+
+.feature-card:nth-child(2),
+.item-card:nth-child(2),
+.leaderboard li:nth-child(2),
+.choice-row:nth-child(2) {
+  animation-delay: 370ms;
+}
+
+.feature-card:nth-child(3),
+.item-card:nth-child(3),
+.leaderboard li:nth-child(3),
+.choice-row:nth-child(3) {
+  animation-delay: 440ms;
+}
+
+.feature-card:nth-child(4),
+.item-card:nth-child(4),
+.leaderboard li:nth-child(4),
+.choice-row:nth-child(4) {
+  animation-delay: 510ms;
+}
+
+/* Gerakan lembut untuk ilustrasi beranda */
+@keyframes coolya-sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes coolya-orbit-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes coolya-card-float-top {
+  0%,
+  100% {
+    transform: rotate(-5deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(-5deg) translateY(-6px);
+  }
+}
+
+@keyframes coolya-card-float-bottom {
+  0%,
+  100% {
+    transform: rotate(4deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(4deg) translateY(-5px);
+  }
+}
+
+@keyframes coolya-sticker-float {
+  0%,
+  100% {
+    transform: rotate(9deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(9deg) translateY(-5px);
+  }
+}
+
+.sun {
+  animation: coolya-sun-breathe 5s ease-in-out infinite;
+}
+
+.orbit-one {
+  animation: coolya-orbit-glow 7s ease-in-out infinite;
+}
+
+.orbit-two {
+  animation: coolya-orbit-glow 9s ease-in-out 700ms infinite;
+}
+
+.hero-card.card-top {
+  animation: coolya-card-float-top 5s ease-in-out infinite;
+}
+
+.hero-card.card-bottom {
+  animation: coolya-card-float-bottom 5.8s ease-in-out 300ms infinite;
+}
+
+.hero-sticker {
+  animation: coolya-sticker-float 4.5s ease-in-out infinite;
+}
+
+/* Respons saat kartu dan elemen interaktif disentuh */
+.feature-card,
+.item-card,
+.record-card,
+.quiz-card,
+.reminder-card,
+.group-row,
+.leaderboard li,
+.choice-row,
+.feature-icon,
+.item-image {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.feature-card:hover,
+.item-card:hover,
+.record-card:hover,
+.quiz-card:hover,
+.reminder-card:hover {
+  transform: translateY(-4px) rotate(-2deg);
+  box-shadow: var(--shadow);
+}
+
+.feature-card:hover .feature-icon {
+  transform: translateY(-3px) rotate(-4deg) scale(1.05);
+}
+
+.item-card:hover .item-image {
+  transform: scale(1.03);
+}
+
+.group-row:hover,
+.leaderboard li:hover,
+.choice-row:hover {
+  transform: translateX(3px);
+}
+
+.brand-mark {
+  transition: transform 220ms ease;
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+input,
+textarea,
+select {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+:focus-visible {
+  outline: 3px solid #89a94e;
+  outline-offset: 3px;
+}
+
+/* Hormati pengaturan perangkat untuk mengurangi animasi */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -21,7 +21,7 @@
 
       <div class="account-nav">
         {% if user.is_authenticated %}
-        <span>Halo, {{ user.username }}</span>
+        <span>{{ user.username }}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button class="button button-quiet button-small" type="submit">
