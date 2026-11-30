@@ -20,7 +20,7 @@
       </nav>
 
       <div class="account-nav">
-        <a class="button button-quiet button-small" href="#">Masuk</a>
+        <a class="button button-quiet button-small" href="{% url 'login' %}">Masuk</a>
         <a class="button button-primary button-small" href="#">Daftar</a>
       </div>
     </header>
@@ -72,7 +72,7 @@
       </section>
 
       <section class="feature-grid">
-        <a class="feature-card feature-peach" href="#">
+        <a class="feature-card feature-peach" href="{% url 'notifications:create' %}">
           <span class="feature-index">01 / PENGINGAT</span>
           <span class="feature-icon">◷</span>
           <h3>Jadwal ke WhatsApp</h3>
