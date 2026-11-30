@@ -691,6 +691,10 @@ h3 {
   margin: 19px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
+  transition: color 0.2s ease;
+}
+.form-hint:hover {
+  color: #34765e;
 }
 .messages {
   display: grid;
