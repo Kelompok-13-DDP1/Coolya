@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pengingat</title>
+</head>
+<body>
+    <h1>Pengingat saya</h1>
+
+    <p>
+        <a href="{% url 'notifications:create' %}">Buat pengingat baru</a>
+    </p>
+
+    <ul>
+        {% for reminder in reminders %}
+            <li>
+                {{ reminder.title }} —
+                {{ reminder.remind_at|date:"d M Y, H:i" }} —
+                {{ reminder.get_status_display }}
+            </li>
+        {% empty %}
+            <li>Belum ada pengingat.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
