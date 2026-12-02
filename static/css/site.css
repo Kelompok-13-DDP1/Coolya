@@ -1492,19 +1492,81 @@ select {
 }
 
 .typing-page {
-  width: min(900px, 100%);
+  width: min(960px, 100%);
   margin: 28px auto 48px;
 }
 
 .typing-heading {
-  margin-bottom: 28px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.typing-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.typing-modes {
+  display: flex;
+  gap: 8px;
+}
+
+.typing-mode {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.typing-mode:hover {
+  transform: translateY(-2px);
+}
+
+.typing-mode.is-active {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.typing-mode:focus-visible,
+.typing-controls .button:focus-visible,
+.form-actions .button:focus-visible {
+  outline: 3px solid #6f9d83;
+  outline-offset: 3px;
+}
+
+.typing-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6ebe3;
+}
+
+.typing-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #77a47c;
+  transition: width 180ms linear;
 }
 
 .typing-stats {
   display: flex;
   justify-content: center;
-  gap: clamp(22px, 6vw, 64px);
-  margin: 24px 0 30px;
+  gap: clamp(24px, 7vw, 72px);
+  margin: 24px 0 16px;
 }
 
 .typing-stat {
@@ -1522,24 +1584,30 @@ select {
   margin-top: 3px;
   color: var(--ink);
   font-size: 1.4rem;
-  font-weight: 800;
 }
 
-.typing-viewport {
+.typing-stage {
   position: relative;
-  height: 180px;
+  height: 185px;
   overflow: hidden;
-  margin: 0 auto;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.48);
   cursor: text;
+  transition: box-shadow 180ms ease;
+}
+
+.typing-stage:focus-within {
+  box-shadow: 0 0 0 2px rgba(111, 157, 131, 0.38);
 }
 
 .typing-sentence {
   position: absolute;
   inset: 0;
-  padding: 30px 12px;
-  color: #a1aaa3;
+  z-index: 1;
+  padding: 30px 28px;
+  color: #738076;
   font-family: Consolas, "Courier New", monospace;
-  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
   font-weight: 600;
   line-height: 1.9;
   white-space: pre-wrap;
@@ -1559,26 +1627,26 @@ select {
   opacity: 0;
 }
 
-.typing-viewport.is-advancing .typing-sentence.is-current {
+.typing-stage.is-advancing .typing-sentence.is-current {
   transform: translateY(-115%);
   opacity: 0;
 }
 
-.typing-viewport.is-advancing .typing-sentence.is-next {
+.typing-stage.is-advancing .typing-sentence.is-next {
   transform: translateY(0);
   opacity: 1;
 }
 
-.typing-viewport.no-transition .typing-sentence {
+.typing-stage.no-transition .typing-sentence {
   transition: none !important;
 }
 
 .typing-char.is-correct {
-  color: #53835e;
+  color: #4f805b;
 }
 
 .typing-char.is-incorrect {
-  color: #a64f43;
+  color: #a74f43;
   background: var(--peach);
   border-radius: 3px;
 }
@@ -1604,7 +1672,7 @@ select {
   }
 }
 
-/* Area ini tidak terlihat; ia hanya menangkap tombol yang ditekan. */
+/* Menangkap keyboard tanpa menampilkan kotak input. */
 .typing-capture {
   position: absolute;
   inset: 0;
@@ -1624,7 +1692,7 @@ select {
 .typing-hint {
   position: absolute;
   right: 0;
-  bottom: 4px;
+  bottom: 7px;
   left: 0;
   z-index: 4;
   color: var(--muted);
@@ -1640,7 +1708,7 @@ select {
 
 .typing-status {
   min-height: 1.5em;
-  margin-top: 8px;
+  margin-top: 12px;
   text-align: center;
 }
 
@@ -1649,13 +1717,38 @@ select {
   margin: 26px auto 0;
 }
 
+.rain-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.typing-raindrop {
+  position: absolute;
+  top: -20px;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: #9ab6c7;
+  opacity: 0.55;
+  animation: typing-rain-fall var(--fall-duration, 1s) linear forwards;
+}
+
+@keyframes typing-rain-fall {
+  to {
+    transform: translateY(220px);
+  }
+}
+
 @media (max-width: 560px) {
-  .typing-viewport {
-    height: 190px;
+  .typing-stage {
+    height: 200px;
   }
 
   .typing-sentence {
-    padding: 24px 4px;
+    padding: 26px 12px;
     font-size: 1.05rem;
   }
 
@@ -1670,7 +1763,8 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   .typing-sentence,
-  .typing-char.is-current::before {
+  .typing-char.is-current::before,
+  .typing-raindrop {
     animation: none;
     transition: none;
   }
