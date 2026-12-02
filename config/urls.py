@@ -34,6 +34,7 @@ urlpatterns = [
     path("lost-found/", include("lost_found.urls")),
     path("notifikasi/", include("notifications.urls")),
     path("accounts/register/", core_views.register, name="register"),
+    path("games/", include("games.urls")),
 ]
 
 if settings.DEBUG:

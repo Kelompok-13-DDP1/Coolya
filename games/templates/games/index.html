@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game · CoolYa!</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-mark">C</span>
+        <span>CoolYa!</span>
+      </a>
+      <nav class="main-nav">
+        <a href="{% url 'home' %}">Beranda</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <section class="section-heading">
+        <div>
+          <p class="eyebrow">GAME COOLYA!</p>
+          <h1>Pilih permainan</h1>
+        </div>
+        <p class="section-aside">
+          Main sebentar, kumpulkan skor, dan lihat namamu di leaderboard.
+        </p>
+      </section>
+
+      <section class="feature-grid">
+        <article class="feature-card feature-peach">
+          <span class="feature-index">01 / KECEPATAN</span>
+          <span class="feature-icon" aria-hidden="true">⌨</span>
+          <h3>Game mengetik</h3>
+          <p>Ketik kata sebanyak mungkin sebelum waktunya habis.</p>
+          <span class="feature-link">Segera hadir</span>
+        </article>
+
+        <article class="feature-card feature-lilac">
+          <span class="feature-index">02 / PUZZLE</span>
+          <span class="feature-icon" aria-hidden="true">▦</span>
+          <h3>Puzzle blok</h3>
+          <p>Susun lima bentuk ke papan 4×4 sebelum waktunya habis.</p>
+          <span class="feature-link">Segera hadir</span>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CoolYa!</span>
+      <span>Game singkat untuk seru-seruan bersama.</span>
+    </footer>
+  </body>
+</html>

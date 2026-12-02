@@ -19,7 +19,7 @@
         <a href="/notifikasi">Notif</a>
         <a href="{% url 'lost_found:list' %}">Lost & Found</a>
         <a href="/participation">Kerkom</a>
-        <a href="#fitur">Game</a>
+        <a href="{% url 'games:index' %}">Game</a>
         <a href="#tentang">Tentang</a>
       </nav>
 
@@ -122,7 +122,7 @@
           <span class="feature-link">Lihat grup ↗</span>
         </a>
 
-        <a class="feature-card feature-blue" href="#">
+        <a class="feature-card feature-blue" href="{% url 'games:index' %}">
           <span class="feature-index">04 / REHAT</span>
           <span class="feature-icon">✳</span>
           <h3>Game singkat</h3>
