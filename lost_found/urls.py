@@ -1,0 +1,15 @@
+from django.urls import path
+
+from . import views
+
+app_name = "lost_found"
+
+urlpatterns = [
+    path("", views.item_list, name="list"),
+    path("saya/", views.my_items, name="mine"),
+    path("lapor/", views.item_create, name="create"),
+    path("<int:pk>/", views.item_detail, name="detail"),
+    path("<int:pk>/ubah/", views.item_update, name="update"),
+    path("<int:pk>/selesai/", views.item_toggle_resolved, name="toggle_resolved"),
+    path("<int:pk>/hapus/", views.item_delete, name="delete"),
+]
