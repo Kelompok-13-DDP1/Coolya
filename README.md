@@ -31,6 +31,13 @@ Website kerja kelompok dengan halaman pengingat jadwal melalui WhatsApp.
 
    Pemeriksa melihat jadwal setiap 30 detik. Hentikan dengan `Ctrl+C`. Untuk melihat jumlah jadwal yang sudah jatuh tempo tanpa mengirim atau mengubah statusnya, jalankan `python manage.py process_due_reminders --dry-run`.
 
+## Migrasi DB SQlite ke Lokal
+
+1. Jalankan command berikut di powershell untuk migrasi data DB SQlite ke local
+   (agar fitur bisa run)
+
+   .\.venv\Scripts\python.exe manage.py migrate
+
 ## Menghubungkan WhatsApp Cloud API
 
 Salin `.env.example` menjadi `.env`, lalu isi pengaturan dari akun Meta/WhatsApp Business Platform masing-masing. Jangan commit `.env` atau membagikan access token.
