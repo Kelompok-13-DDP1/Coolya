@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}" />
     <script src="{% static 'js/typing_game.js' %}" defer></script>
   </head>
+
   <body>
     <header class="site-header">
       <a class="brand" href="{% url 'home' %}">
@@ -20,12 +21,14 @@
     </header>
 
     <main class="page-wrap">
-      <section class="form-shell typing-game">
-        <p class="eyebrow">GAME COOLYA! · MENGETIK</p>
-        <h1>Ketik secepat mungkin.</h1>
-        <p class="muted">
-          Ketik kata yang tampil sebelum waktu 60 detik habis.
-        </p>
+      <a class="back-link" href="{% url 'games:index' %}">← Semua game</a>
+
+      <section class="typing-page">
+        <div class="typing-heading">
+          <p class="eyebrow">COOLYA! · GAME MENGETIK</p>
+          <h1>Ketik dengan fokus.</h1>
+          <p class="muted">Waktu dimulai saat kamu menekan tombol pertama.</p>
+        </div>
 
         <div class="typing-stats">
           <div class="typing-stat">
@@ -33,8 +36,8 @@
             <strong><span id="time-left">60</span> dtk</strong>
           </div>
           <div class="typing-stat">
-            <span>Kata benar</span>
-            <strong id="correct-words">0</strong>
+            <span>WPM</span>
+            <strong id="wpm">0</strong>
           </div>
           <div class="typing-stat">
             <span>Akurasi</span>
@@ -42,39 +45,47 @@
           </div>
         </div>
 
-        <p class="typing-label">Ketik kata ini:</p>
-        <p class="typing-target" id="target-word">
-          Tekan “Mulai” untuk bermain
-        </p>
+        <div
+          class="typing-viewport"
+          id="typing-viewport"
+          aria-label="Area game mengetik"
+        >
+          <div class="typing-sentence is-current" id="current-sentence"></div>
+          <div class="typing-sentence is-next" id="next-sentence"></div>
 
-        <input
-          class="typing-input"
-          id="typing-input"
-          type="text"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="Kata yang kamu ketik"
-          aria-label="Ketik kata yang tampil"
-          disabled
-        />
+          <!-- Menangkap keyboard; transparan sehingga tidak terlihat sebagai textbox. -->
+          <textarea
+            class="typing-capture"
+            id="typing-input"
+            rows="1"
+            aria-label="Ketik kalimat yang tampil"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          ></textarea>
 
-        <div class="form-actions">
-          <button class="button button-primary" id="start-button" type="button">
-            Mulai 60 detik
-          </button>
-          <a class="button button-quiet" href="{% url 'games:index' %}">
-            Kembali
-          </a>
+          <p class="typing-hint" id="typing-hint">
+            Klik area kalimat, lalu mulai mengetik.
+          </p>
         </div>
 
-        <p class="muted typing-status" id="game-status" aria-live="polite">
-          Tekan tombol mulai untuk memulai ronde.
+        <div class="form-actions">
+          <button
+            class="button button-primary"
+            id="restart-button"
+            type="button"
+          >
+            Ulangi
+          </button>
+        </div>
+
+        <p class="muted typing-status" id="typing-status" aria-live="polite">
+          Ketik kalimat sesuai teks yang tampil.
         </p>
 
         <section class="score-result typing-result" id="typing-result" hidden>
           <p class="eyebrow">RONDE SELESAI</p>
-          <p>Kata benar: <strong id="final-words">0</strong></p>
+          <p>Kecepatan: <strong id="final-wpm">0 WPM</strong></p>
           <p>Akurasi: <strong id="final-accuracy">100%</strong></p>
           <p>Kesalahan: <strong id="final-errors">0</strong></p>
         </section>
