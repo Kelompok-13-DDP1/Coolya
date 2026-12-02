@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Anggota</title>
+</head>
+<body>
+    <h1>Tambah Anggota Kelompok</h1>
+
+    <h3>{{ team.name }}</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Tambahkan Anggota</button>
+    </form>
+
+    <a href="{% url 'participation:dashboard' %}">
+        Kembali ke Dashboard
+    </a>
+</body>
+</html>

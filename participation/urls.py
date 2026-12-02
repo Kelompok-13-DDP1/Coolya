@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -7,4 +6,9 @@ app_name = "participation"
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
     path("buat-kelompok/", views.create_team, name="create_team"),
+    path(
+        "kelompok/<int:team_id>/tambah-anggota/",
+        views.add_member,
+        name="add_member"
+    ),
 ]

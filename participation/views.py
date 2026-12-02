@@ -1,3 +1,6 @@
+from django.shortcuts import get_object_or_404
+from django.core.exceptions import PermissionDenied
+from .forms import TeamForm, AddMemberForm
 
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
@@ -45,4 +48,38 @@ def create_team(request):
         request,
         "participation/create_team.html",
         {"form": form}
+    )
+
+
+@login_required
+def add_member(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # Hanya pembuat kelompok yang boleh menambahkan anggota
+    if team.created_by != request.user:
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = AddMemberForm(request.POST, team=team)
+
+        if form.is_valid():
+            user = form.cleaned_data["username"]
+
+            TeamMembership.objects.create(
+                team=team,
+                user=user
+            )
+
+            return redirect("participation:dashboard")
+
+    else:
+        form = AddMemberForm(team=team)
+
+    return render(
+        request,
+        "participation/add_member.html",
+        {
+            "form": form,
+            "team": team
+        }
     )

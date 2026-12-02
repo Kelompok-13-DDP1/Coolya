@@ -56,17 +56,33 @@
 <section style="margin: 24px 0;">
     <h2>Kelompok Saya</h2>
 
-    {% for team in teams %}
-        <div style="padding: 16px; margin-bottom: 12px;
-                    background: white; border-radius: 12px;">
-            <h3>{{ team.name }}</h3>
-            <p>{{ team.course_name }}</p>
-            <p>{{ team.description }}</p>
-        </div>
-    {% empty %}
-        <p>Kamu belum bergabung dengan kelompok mana pun.</p>
-    {% endfor %}
-</section>
+    
+{% for team in teams %}
+    <div style="
+        padding: 20px;
+        margin-bottom: 16px;
+        background: white;
+        border-radius: 12px;
+    ">
+        <h3>{{ team.name }}</h3>
+        <p>{{ team.course_name }}</p>
+        <p>{{ team.description }}</p>
+
+        <h4>Anggota Kelompok</h4>
+
+        {% for membership in team.memberships.all %}
+            <p>• {{ membership.user.username }}</p>
+        {% endfor %}
+
+        {% if team.created_by == request.user %}
+            <a href="{% url 'participation:add_member' team.id %}">
+                + Tambah Anggota
+            </a>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Kamu belum bergabung dengan kelompok mana pun.</p>
+{% endfor %}
 
         <section class="feature-grid">
             <div class="feature-card feature-lilac">
