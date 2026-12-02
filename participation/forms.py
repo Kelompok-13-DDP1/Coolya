@@ -60,3 +60,27 @@ class AddMemberForm(forms.Form):
             raise ValidationError("Pengguna sudah menjadi anggota kelompok.")
 
         return user
+
+
+class JoinTeamForm(forms.Form):
+    invite_code = forms.CharField(
+        max_length=8,
+        label="Kode Undangan",
+        widget=forms.TextInput(attrs={
+            "placeholder": "Masukkan kode undangan"
+        })
+    )
+
+    def clean_invite_code(self):
+        code = self.cleaned_data["invite_code"].strip().upper()
+
+        team = Team.objects.filter(
+            invite_code=code
+        ).first()
+
+        if not team:
+            raise forms.ValidationError(
+                "Kode undangan tidak ditemukan."
+            )
+
+        return team

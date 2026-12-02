@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Gabung Kelompok</title>
+</head>
+<body>
+    <h1>Gabung Kelompok</h1>
+
+    <p>Masukkan kode undangan dari temanmu.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Gabung Sekarang</button>
+    </form>
+
+    <a href="{% url 'participation:dashboard' %}">
+        Kembali ke Dashboard
+    </a>
+</body>
+</html>

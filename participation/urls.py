@@ -11,4 +11,5 @@ urlpatterns = [
         views.add_member,
         name="add_member"
     ),
+    path("gabung-kelompok/", views.join_team, name="join_team"),
 ]

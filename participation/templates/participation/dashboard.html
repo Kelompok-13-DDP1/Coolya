@@ -51,6 +51,9 @@
        ">
         + Buat Kelompok Baru
     </a>
+    <a href="{% url 'participation:join_team' %}">
+        + Gabung Kelompok
+    </a>
 </section>
 
 <section style="margin: 24px 0;">
@@ -67,7 +70,11 @@
         <h3>{{ team.name }}</h3>
         <p>{{ team.course_name }}</p>
         <p>{{ team.description }}</p>
-
+        
+        <p>
+            <strong>Kode Undangan:</strong>
+            {{ team.invite_code }}
+        </p>
         <h4>Anggota Kelompok</h4>
 
         {% for membership in team.memberships.all %}

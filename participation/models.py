@@ -1,18 +1,26 @@
+import uuid
 
 from django.conf import settings
 from django.db import models
 
+def generate_invite_code():
+    return uuid.uuid4().hex[:8].upper()
 
 class Team(models.Model):
     name = models.CharField(max_length=100)
     course_name = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+    invite_code = models.CharField(
+        max_length=8,
+        unique=True,
+        default=generate_invite_code
+    )
     description = models.TextField(blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="created_teams"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.name} - {self.course_name}"

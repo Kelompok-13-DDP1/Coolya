@@ -9,6 +9,7 @@ from django.db import transaction
 from .models import Team, TeamMembership
 from .forms import TeamForm
 
+from .forms import TeamForm, AddMemberForm, JoinTeamForm
 
 @login_required
 def dashboard(request):
@@ -82,4 +83,35 @@ def add_member(request, team_id):
             "form": form,
             "team": team
         }
+    )
+
+
+@login_required
+def join_team(request):
+    if request.method == "POST":
+        form = JoinTeamForm(request.POST)
+
+        if form.is_valid():
+            team = form.cleaned_data["invite_code"]
+
+            if team.memberships.filter(user=request.user).exists():
+                form.add_error(
+                    "invite_code",
+                    "Kamu sudah menjadi anggota kelompok ini."
+                )
+            else:
+                TeamMembership.objects.create(
+                    team=team,
+                    user=request.user
+                )
+
+                return redirect("participation:dashboard")
+
+    else:
+        form = JoinTeamForm()
+
+    return render(
+        request,
+        "participation/join_team.html",
+        {"form": form}
     )
