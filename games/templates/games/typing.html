@@ -1,0 +1,89 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game Mengetik · CoolYa!</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <script src="{% static 'js/typing_game.js' %}" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-mark">C</span>
+        <span>CoolYa!</span>
+      </a>
+      <nav class="main-nav">
+        <a href="{% url 'games:index' %}">Semua game</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <section class="form-shell typing-game">
+        <p class="eyebrow">GAME COOLYA! · MENGETIK</p>
+        <h1>Ketik secepat mungkin.</h1>
+        <p class="muted">
+          Ketik kata yang tampil sebelum waktu 60 detik habis.
+        </p>
+
+        <div class="typing-stats">
+          <div class="typing-stat">
+            <span>Waktu</span>
+            <strong><span id="time-left">60</span> dtk</strong>
+          </div>
+          <div class="typing-stat">
+            <span>Kata benar</span>
+            <strong id="correct-words">0</strong>
+          </div>
+          <div class="typing-stat">
+            <span>Akurasi</span>
+            <strong id="accuracy">100%</strong>
+          </div>
+        </div>
+
+        <p class="typing-label">Ketik kata ini:</p>
+        <p class="typing-target" id="target-word">
+          Tekan “Mulai” untuk bermain
+        </p>
+
+        <input
+          class="typing-input"
+          id="typing-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Kata yang kamu ketik"
+          aria-label="Ketik kata yang tampil"
+          disabled
+        />
+
+        <div class="form-actions">
+          <button class="button button-primary" id="start-button" type="button">
+            Mulai 60 detik
+          </button>
+          <a class="button button-quiet" href="{% url 'games:index' %}">
+            Kembali
+          </a>
+        </div>
+
+        <p class="muted typing-status" id="game-status" aria-live="polite">
+          Tekan tombol mulai untuk memulai ronde.
+        </p>
+
+        <section class="score-result typing-result" id="typing-result" hidden>
+          <p class="eyebrow">RONDE SELESAI</p>
+          <p>Kata benar: <strong id="final-words">0</strong></p>
+          <p>Akurasi: <strong id="final-accuracy">100%</strong></p>
+          <p>Kesalahan: <strong id="final-errors">0</strong></p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CoolYa!</span>
+      <span>Game mengetik</span>
+    </footer>
+  </body>
+</html>
