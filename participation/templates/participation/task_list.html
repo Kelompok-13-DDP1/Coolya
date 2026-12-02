@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Tugas · MATIL Tracker</title>
+</head>
+<body>
+    <h1>Daftar Tugas</h1>
+    <h2>{{ team.name }}</h2>
+    <p>{{ team.course_name }}</p>
+
+    <a href="{% url 'participation:create_task' team.id %}">
+        + Buat Tugas Baru
+    </a>
+
+    <hr>
+
+    {% for task in tasks %}
+        <div style="padding: 16px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 10px;">
+            <h3>{{ task.title }}</h3>
+
+            <p>{{ task.description|default:"Tidak ada deskripsi." }}</p>
+
+            <p>
+                <strong>Deadline:</strong>
+                {% if task.deadline %}
+                    {{ task.deadline|date:"d M Y, H:i" }}
+                {% else %}
+                    Belum ditentukan
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Dibuat oleh:</strong>
+                {% if task.created_by %}
+                    {{ task.created_by.username }}
+                {% else %}
+                    Tidak diketahui
+                {% endif %}
+            </p>
+
+            <h4>Anggota yang bertanggung jawab:</h4>
+
+            {% for assignment in task.assignments.all %}
+                <p>
+                    {{ assignment.user.username }}
+                    — {{ assignment.get_status_display }}
+                </p>
+            {% empty %}
+                <p>Belum ada anggota yang ditugaskan.</p>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p>Belum ada tugas di kelompok ini.</p>
+    {% endfor %}
+
+    <a href="{% url 'participation:dashboard' %}">
+        Kembali ke Dashboard
+    </a>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Buat Tugas</title>
+</head>
+<body>
+
+    <h1>Buat Tugas Baru</h1>
+    <p>Kelompok: {{ team.name }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Simpan Tugas</button>
+    </form>
+
+    <a href="{% url 'participation:dashboard' %}">
+        Kembali ke Dashboard
+    </a>
+
+</body>
+</html>

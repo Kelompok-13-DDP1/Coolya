@@ -1,15 +1,10 @@
-from django.shortcuts import get_object_or_404
-from django.core.exceptions import PermissionDenied
-from .forms import TeamForm, AddMemberForm
-
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
-from .models import Team, TeamMembership
-from .forms import TeamForm
-
-from .forms import TeamForm, AddMemberForm, JoinTeamForm
+from .models import Team, TeamMembership, Task, TaskAssignment
+from .forms import TeamForm, AddMemberForm, JoinTeamForm, TaskForm
 
 @login_required
 def dashboard(request):
@@ -114,4 +109,61 @@ def join_team(request):
         request,
         "participation/join_team.html",
         {"form": form}
+    )
+
+@login_required
+def create_task(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # Pastikan pengguna merupakan anggota kelompok
+    if not team.memberships.filter(user=request.user).exists():
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = TaskForm(request.POST, team=team)
+
+        if form.is_valid():
+            task = form.save(commit=False)
+            task.team = team
+            task.created_by = request.user
+            task.save()
+
+            # Membuat penugasan untuk setiap anggota terpilih
+            for membership in form.cleaned_data["assignees"]:
+                TaskAssignment.objects.create(
+                    task=task,
+                    user=membership.user
+                )
+
+            return redirect("participation:dashboard")
+
+    else:
+        form = TaskForm(team=team)
+
+    return render(
+        request,
+        "participation/create_task.html",
+        {
+            "form": form,
+            "team": team
+        }
+    )
+
+@login_required
+def task_list(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # Pastikan pengguna merupakan anggota kelompok
+    if not team.memberships.filter(user=request.user).exists():
+        raise PermissionDenied
+
+    tasks = Task.objects.filter(team=team).order_by("-created_at")
+
+    return render(
+        request,
+        "participation/task_list.html",
+        {
+            "team": team,
+            "tasks": tasks
+        }
     )

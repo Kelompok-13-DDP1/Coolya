@@ -1,7 +1,6 @@
 
 from django import forms
-from .models import Team
-
+from .models import Team, Task, TeamMembership
 
 class TeamForm(forms.ModelForm):
     class Meta:
@@ -84,3 +83,42 @@ class JoinTeamForm(forms.Form):
             )
 
         return team
+
+class TaskForm(forms.ModelForm):
+    assignees = forms.ModelMultipleChoiceField(
+        queryset=TeamMembership.objects.none(),
+        label="Anggota yang bertanggung jawab",
+        widget=forms.CheckboxSelectMultiple,
+        required=True
+    )
+
+    class Meta:
+        model = Task
+        fields = ["title", "description", "deadline"]
+
+        labels = {
+            "title": "Judul Tugas",
+            "description": "Deskripsi Tugas",
+            "deadline": "Deadline",
+        }
+
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "placeholder": "Contoh: Membuat halaman login"
+            }),
+            "description": forms.Textarea(attrs={
+                "placeholder": "Jelaskan tugas yang harus dikerjakan",
+                "rows": 3,
+            }),
+            "deadline": forms.DateTimeInput(attrs={
+                "type": "datetime-local"
+            }),
+        }
+
+    def __init__(self, *args, team=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if team:
+            self.fields["assignees"].queryset = (
+                TeamMembership.objects.filter(team=team)
+            )

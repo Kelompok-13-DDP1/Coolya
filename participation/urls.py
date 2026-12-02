@@ -12,4 +12,14 @@ urlpatterns = [
         name="add_member"
     ),
     path("gabung-kelompok/", views.join_team, name="join_team"),
+    path(
+        "kelompok/<int:team_id>/buat-tugas/",
+        views.create_task,
+        name="create_task"
+    ),
+    path(
+        "kelompok/<int:team_id>/tugas/",
+        views.task_list,
+        name="task_list"
+    ),
 ]
