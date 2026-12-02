@@ -4,18 +4,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Latih kecepatan mengetik dengan tantangan cerita dan lirik di CoolYa!."
+    />
     <title>Game Mengetik · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
-    <script src="{% static 'js/typing_game.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=2" />
+    <script src="{% static 'js/typing_game.js' %}?v=2" defer></script>
   </head>
 
   <body>
     <header class="site-header">
       <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark">C</span>
+        <span class="brand-mark" aria-hidden="true">C</span>
         <span>CoolYa!</span>
       </a>
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="Navigasi utama">
         <a href="{% url 'games:index' %}">Semua game</a>
       </nav>
     </header>
@@ -23,21 +27,54 @@
     <main class="page-wrap">
       <a class="back-link" href="{% url 'games:index' %}">← Semua game</a>
 
-      <section class="typing-page">
+      <section class="typing-page" aria-labelledby="typing-title">
         <div class="typing-heading">
           <p class="eyebrow">COOLYA! · GAME MENGETIK</p>
-          <h1>Ketik dengan fokus.</h1>
-          <p class="muted">Waktu dimulai saat kamu menekan tombol pertama.</p>
+          <h1 id="typing-title">Ketik dengan fokus.</h1>
+          <p class="muted">
+            Pilih suasana, lalu ketik teks yang muncul. Waktu dimulai saat kamu
+            mengetik.
+          </p>
         </div>
 
-        <div class="typing-stats">
+        <div class="typing-controls" aria-label="Pengaturan permainan">
+          <div class="typing-modes" role="group" aria-label="Pilih suasana">
+            <button
+              class="typing-mode is-active"
+              id="story-mode"
+              type="button"
+              aria-pressed="true"
+            >
+              Cerita
+            </button>
+            <button
+              class="typing-mode"
+              id="lyric-mode"
+              type="button"
+              aria-pressed="false"
+            >
+              Lirik
+            </button>
+          </div>
+          <button
+            class="button button-quiet button-small"
+            id="rain-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            <span aria-hidden="true">☂</span>
+            <span id="rain-label">Hujan: mati</span>
+          </button>
+        </div>
+
+        <div class="typing-stats" aria-label="Statistik permainan">
           <div class="typing-stat">
-            <span>Waktu</span>
+            <span>Sisa waktu</span>
             <strong><span id="time-left">60</span> dtk</strong>
           </div>
           <div class="typing-stat">
-            <span>WPM</span>
-            <strong id="wpm">0</strong>
+            <span>Kecepatan</span>
+            <strong><span id="wpm">0</span> WPM</strong>
           </div>
           <div class="typing-stat">
             <span>Akurasi</span>
@@ -46,26 +83,45 @@
         </div>
 
         <div
-          class="typing-viewport"
-          id="typing-viewport"
+          class="typing-progress"
+          role="progressbar"
+          aria-label="Progres waktu"
+          aria-valuemin="0"
+          aria-valuemax="60"
+          aria-valuenow="60"
+        >
+          <span id="time-progress"></span>
+        </div>
+
+        <div
+          class="typing-stage"
+          id="typing-stage"
+          role="group"
           aria-label="Area game mengetik"
         >
-          <div class="typing-sentence is-current" id="current-sentence"></div>
-          <div class="typing-sentence is-next" id="next-sentence"></div>
-
-          <!-- Menangkap keyboard; transparan sehingga tidak terlihat sebagai textbox. -->
+          <div class="rain-layer" id="rain-layer" aria-hidden="true"></div>
+          <div
+            class="typing-sentence is-current"
+            id="current-sentence"
+            aria-hidden="true"
+          ></div>
+          <div
+            class="typing-sentence is-next"
+            id="next-sentence"
+            aria-hidden="true"
+          ></div>
           <textarea
             class="typing-capture"
             id="typing-input"
             rows="1"
-            aria-label="Ketik kalimat yang tampil"
+            aria-label="Ketik teks yang tampil"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
+            enterkeyhint="done"
           ></textarea>
-
           <p class="typing-hint" id="typing-hint">
-            Klik area kalimat, lalu mulai mengetik.
+            Klik area ini dan mulai mengetik.
           </p>
         </div>
 
@@ -75,7 +131,7 @@
             id="restart-button"
             type="button"
           >
-            Ulangi
+            Mulai ulang
           </button>
         </div>
 
@@ -83,8 +139,14 @@
           Ketik kalimat sesuai teks yang tampil.
         </p>
 
-        <section class="score-result typing-result" id="typing-result" hidden>
+        <section
+          class="score-result typing-result"
+          id="typing-result"
+          aria-live="polite"
+          hidden
+        >
           <p class="eyebrow">RONDE SELESAI</p>
+          <h2>Bagus, kamu berhasil!</h2>
           <p>Kecepatan: <strong id="final-wpm">0 WPM</strong></p>
           <p>Akurasi: <strong id="final-accuracy">100%</strong></p>
           <p>Kesalahan: <strong id="final-errors">0</strong></p>

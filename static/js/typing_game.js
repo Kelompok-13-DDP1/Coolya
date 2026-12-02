@@ -1,338 +1,317 @@
 (() => {
   const duration = 60;
+  const prompts = {
+    story: [
+      "Pagi itu, hujan turun pelan di halaman sekolah.",
+      "Nara membuka buku catatannya dan menemukan sebuah peta.",
+      "Garis tinta itu berakhir di bawah pohon tua.",
+      "Ia mengajak teman-temannya mencari petunjuk bersama.",
+      "Di sana, mereka menemukan kotak kecil berisi benih.",
+      "Mereka menanamnya, lalu berjanji merawat taman itu.",
+      "Beberapa minggu kemudian, bunga warna-warni bermekaran.",
+      "Taman kecil itu menjadi tempat favorit semua orang.",
+      "Sejak hari itu, mereka belajar bahwa hal baik tumbuh perlahan.",
+    ],
+    lyric: [
+      "Langit sore menyimpan warna jingga.",
+      "Angin membawa pulang cerita hari ini.",
+      "Langkah kecil tetap berarti.",
+      "Kita berjalan mengikuti cahaya.",
+      "Hujan reda, jalanan mulai bersinar.",
+      "Simpan harapan di dalam nada.",
+      "Esok datang membawa irama baru.",
+      "Tarik napas, biarkan dunia bernyanyi.",
+    ],
+  };
 
-  const sentenceBank = [
-    "belajar bersama membuat ide sederhana menjadi lebih berarti.",
-    "setiap langkah kecil membantu kelompok mencapai tujuan.",
-    "kita bekerja dengan tenang dan saling mendukung.",
-    "waktu yang baik dimulai dari rencana sederhana.",
-    "terus mencoba adalah cara terbaik untuk berkembang.",
-    "kerja sama membuat tugas terasa lebih ringan.",
-    "periksa kembali hasil sebelum membagikannya.",
-    "istirahat sebentar lalu lanjutkan dengan semangat.",
-    "ide yang baik tumbuh dari kebiasaan mendengarkan.",
-    "mulai dari sekarang dan selesaikan satu hal dulu.",
-  ];
+  const stage = document.getElementById("typing-stage");
+  let currentSentenceElement = document.getElementById("current-sentence");
+  let nextSentenceElement = document.getElementById("next-sentence");
+  const input = document.getElementById("typing-input");
+  const hint = document.getElementById("typing-hint");
+  const status = document.getElementById("typing-status");
+  const result = document.getElementById("typing-result");
+  const timeLeftElement = document.getElementById("time-left");
+  const wpmElement = document.getElementById("wpm");
+  const accuracyElement = document.getElementById("accuracy");
+  const progress = document.getElementById("time-progress");
+  const progressBar = progress.parentElement;
+  const rainLayer = document.getElementById("rain-layer");
+  const rainToggle = document.getElementById("rain-toggle");
+  const rainLabel = document.getElementById("rain-label");
+  const modeButtons = {
+    story: document.getElementById("story-mode"),
+    lyric: document.getElementById("lyric-mode"),
+  };
 
-  const viewport = document.getElementById("typing-viewport");
-  const currentLineElement = document.getElementById("current-sentence");
-  const nextLineElement = document.getElementById("next-sentence");
-  const inputElement = document.getElementById("typing-input");
-  const hintElement = document.getElementById("typing-hint");
-  const statusElement = document.getElementById("typing-status");
-  const resultElement = document.getElementById("typing-result");
-
-  let currentLine = currentLineElement;
-  let nextLine = nextLineElement;
+  let mode = "story";
   let currentSentence = "";
-  let nextSentence = "";
-  let currentCharacters = [];
-
-  let sentenceDeck = [];
-  let deckIndex = 0;
-
+  let previousValue = "";
+  let completedCharacters = 0;
+  let attemptedCharacters = 0;
+  let errors = 0;
   let startedAt = null;
   let timer = null;
   let transitionTimer = null;
-  let completedCorrectCharacters = 0;
-  let keystrokes = 0;
-  let errors = 0;
-  let isTransitioning = false;
-  let isFinished = false;
+  let rainTimer = null;
+  let transitioning = false;
+  let finished = false;
 
-  function shuffleSentences() {
-    sentenceDeck = [...sentenceBank];
-
-    for (let i = sentenceDeck.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [sentenceDeck[i], sentenceDeck[j]] = [sentenceDeck[j], sentenceDeck[i]];
+  function choosePrompt() {
+    const bank = prompts[mode];
+    let sentence = bank[Math.floor(Math.random() * bank.length)];
+    if (bank.length > 1 && sentence === currentSentence) {
+      sentence = bank[(bank.indexOf(sentence) + 1) % bank.length];
     }
-
-    deckIndex = 0;
+    return sentence;
   }
 
-  function getNextSentence() {
-    if (deckIndex >= sentenceDeck.length) {
-      shuffleSentences();
-    }
-
-    return sentenceDeck[deckIndex++];
-  }
-
-  function renderSentence(element, sentence) {
-    element.replaceChildren();
-
+  function renderSentence(element, sentence, typed = "") {
     const fragment = document.createDocumentFragment();
-    const characters = [];
+    for (let index = 0; index < sentence.length; index += 1) {
+      const character = document.createElement("span");
+      character.className = "typing-char";
+      character.textContent = sentence[index];
 
-    for (const character of sentence) {
-      const characterElement = document.createElement("span");
-      characterElement.className = "typing-char";
-      characterElement.textContent = character;
-      fragment.appendChild(characterElement);
-      characters.push(characterElement);
-    }
-
-    element.appendChild(fragment);
-    return characters;
-  }
-
-  function countCorrectCurrentCharacters() {
-    const typedText = inputElement.value;
-    let correct = 0;
-
-    for (let i = 0; i < typedText.length; i += 1) {
-      if (typedText[i] === currentSentence[i]) {
-        correct += 1;
+      if (index < typed.length) {
+        character.classList.add(
+          typed[index] === sentence[index] ? "is-correct" : "is-incorrect",
+        );
+      } else if (index === typed.length) {
+        character.classList.add("is-current");
       }
+
+      fragment.appendChild(character);
     }
-
-    return correct;
+    element.replaceChildren(fragment);
   }
 
-  function updatePrompt() {
-    const typedText = inputElement.value;
-
-    currentCharacters.forEach((element, index) => {
-      element.classList.remove("is-correct", "is-incorrect", "is-current");
-
-      if (index < typedText.length) {
-        if (typedText[index] === currentSentence[index]) {
-          element.classList.add("is-correct");
-        } else {
-          element.classList.add("is-incorrect");
-        }
-      } else if (index === typedText.length) {
-        element.classList.add("is-current");
-      }
-    });
-  }
-
-  function getMetrics() {
-    const elapsedSeconds = startedAt
-      ? Math.min((Date.now() - startedAt) / 1000, duration)
-      : 0;
-
-    const correctCharacters =
-      completedCorrectCharacters + countCorrectCurrentCharacters();
-
-    // WPM memakai standar 5 karakter = 1 kata.
-    const wpm =
-      elapsedSeconds > 0
-        ? Math.round((correctCharacters / 5) * (60 / elapsedSeconds))
-        : 0;
-
-    const accuracy =
-      keystrokes > 0
-        ? Math.max(0, Math.round(((keystrokes - errors) / keystrokes) * 100))
-        : 100;
-
-    const timeLeft = startedAt
-      ? Math.max(0, Math.ceil(duration - elapsedSeconds))
-      : duration;
-
-    return { wpm, accuracy, timeLeft };
+  function getElapsedSeconds() {
+    return startedAt === null
+      ? 0
+      : Math.min((Date.now() - startedAt) / 1000, duration);
   }
 
   function updateStats() {
-    const metrics = getMetrics();
+    const elapsed = getElapsedSeconds();
+    const remaining = Math.max(0, Math.ceil(duration - elapsed));
+    const accuracy =
+      attemptedCharacters === 0
+        ? 100
+        : Math.round(
+            ((attemptedCharacters - errors) / attemptedCharacters) * 100,
+          );
+    const typedCharacters = input.value.slice(0, currentSentence.length);
+    let correctInProgress = 0;
+    for (let index = 0; index < typedCharacters.length; index += 1) {
+      if (typedCharacters[index] === currentSentence[index]) {
+        correctInProgress += 1;
+      }
+    }
+    const correctCharacters = completedCharacters + correctInProgress;
+    const wpm =
+      elapsed === 0
+        ? 0
+        : Math.round(correctCharacters / 5 / (Math.max(elapsed, 1) / 60));
 
-    document.getElementById("time-left").textContent = metrics.timeLeft;
-    document.getElementById("wpm").textContent = metrics.wpm;
-    document.getElementById("accuracy").textContent = `${metrics.accuracy}%`;
+    timeLeftElement.textContent = String(remaining);
+    wpmElement.textContent = String(wpm);
+    accuracyElement.textContent = `${accuracy}%`;
+    progress.style.width = `${(remaining / duration) * 100}%`;
+    progressBar.setAttribute("aria-valuenow", String(remaining));
+
+    if (remaining === 0) {
+      finishGame();
+    }
   }
 
   function startTimer() {
-    if (startedAt || isFinished) return;
-
+    if (startedAt !== null || finished) return;
     startedAt = Date.now();
-    hintElement.hidden = true;
-    statusElement.textContent =
-      "Ronde berjalan. Terus mengetik sampai waktunya habis.";
-
-    timer = window.setInterval(() => {
-      if (Date.now() - startedAt >= duration * 1000) {
-        finishGame();
-      } else {
-        updateStats();
-      }
-    }, 100);
-  }
-
-  function advanceSentence() {
-    if (isTransitioning || isFinished) return;
-
-    isTransitioning = true;
-    inputElement.disabled = true;
-    viewport.classList.add("is-advancing");
-    statusElement.textContent = "Bagus, lanjut ke kalimat berikutnya.";
-
-    transitionTimer = window.setTimeout(() => {
-      if (isFinished) return;
-
-      completedCorrectCharacters += countCorrectCurrentCharacters();
-
-      // Siapkan posisi kedua kalimat tanpa animasi, lalu hidupkan lagi.
-      viewport.classList.add("no-transition");
-      viewport.classList.remove("is-advancing");
-
-      const previousCurrentLine = currentLine;
-      currentLine = nextLine;
-      nextLine = previousCurrentLine;
-
-      currentLine.classList.remove("is-next");
-      currentLine.classList.add("is-current");
-
-      nextLine.classList.remove("is-current");
-      nextLine.classList.add("is-next");
-
-      currentSentence = nextSentence;
-      nextSentence = getNextSentence();
-
-      currentCharacters = renderSentence(currentLine, currentSentence);
-      renderSentence(nextLine, nextSentence);
-
-      inputElement.value = "";
-      inputElement.maxLength = currentSentence.length;
-
-      updatePrompt();
-      updateStats();
-
-      window.requestAnimationFrame(() => {
-        viewport.classList.remove("no-transition");
-        isTransitioning = false;
-        inputElement.disabled = false;
-        inputElement.focus();
-        statusElement.textContent = "Terus mengetik sampai waktunya habis.";
-      });
-    }, 420);
+    timer = window.setInterval(updateStats, 200);
+    status.textContent = "Waktu berjalan — teruskan mengetik!";
   }
 
   function finishGame() {
-    if (isFinished) return;
-
-    isFinished = true;
+    if (finished) return;
+    finished = true;
     window.clearInterval(timer);
-    window.clearTimeout(transitionTimer);
-
-    viewport.classList.remove("is-advancing", "no-transition");
-    inputElement.disabled = true;
-
-    const metrics = getMetrics();
-
-    document.getElementById("final-wpm").textContent = `${metrics.wpm} WPM`;
+    input.disabled = true;
+    hint.hidden = true;
+    status.textContent = "Waktu habis. Ini hasil permainanmu.";
+    document.getElementById("final-wpm").textContent =
+      `${wpmElement.textContent} WPM`;
     document.getElementById("final-accuracy").textContent =
-      `${metrics.accuracy}%`;
-    document.getElementById("final-errors").textContent = errors;
+      accuracyElement.textContent;
+    document.getElementById("final-errors").textContent = String(errors);
+    result.hidden = false;
+  }
 
-    resultElement.hidden = false;
-    statusElement.textContent = "Waktu habis!";
+  function getInsertedCharacters(before, after) {
+    let start = 0;
+    while (
+      start < before.length &&
+      start < after.length &&
+      before[start] === after[start]
+    ) {
+      start += 1;
+    }
+
+    let beforeEnd = before.length;
+    let afterEnd = after.length;
+    while (
+      beforeEnd > start &&
+      afterEnd > start &&
+      before[beforeEnd - 1] === after[afterEnd - 1]
+    ) {
+      beforeEnd -= 1;
+      afterEnd -= 1;
+    }
+
+    return { start, inserted: after.slice(start, afterEnd) };
+  }
+
+  function advanceSentence() {
+    if (transitioning || finished) return;
+    transitioning = true;
+    const nextSentence = choosePrompt();
+    renderSentence(nextSentenceElement, nextSentence);
+    stage.classList.add("is-advancing");
+
+    transitionTimer = window.setTimeout(() => {
+      if (finished) return;
+      const oldCurrent = currentSentenceElement;
+      currentSentenceElement = nextSentenceElement;
+      nextSentenceElement = oldCurrent;
+      currentSentenceElement.classList.remove("is-next");
+      currentSentenceElement.classList.add("is-current");
+      nextSentenceElement.classList.remove("is-current");
+      nextSentenceElement.classList.add("is-next");
+      stage.classList.remove("is-advancing");
+
+      completedCharacters += currentSentence.length;
+      currentSentence = nextSentence;
+      previousValue = "";
+      input.value = "";
+      transitioning = false;
+      renderSentence(currentSentenceElement, currentSentence);
+      stage.setAttribute("aria-label", `Kalimat: ${currentSentence}`);
+      updateStats();
+      input.focus();
+    }, 420);
+  }
+
+  function onInput() {
+    if (finished || transitioning) return;
+    if (input.value.length > currentSentence.length) {
+      input.value = input.value.slice(0, currentSentence.length);
+    }
+
+    const value = input.value;
+    if (value.length > 0) startTimer();
+
+    const change = getInsertedCharacters(previousValue, value);
+    for (let offset = 0; offset < change.inserted.length; offset += 1) {
+      attemptedCharacters += 1;
+      if (change.inserted[offset] !== currentSentence[change.start + offset]) {
+        errors += 1;
+      }
+    }
+
+    previousValue = value;
+    hint.hidden = value.length > 0;
+    renderSentence(currentSentenceElement, currentSentence, value);
     updateStats();
+
+    if (value === currentSentence) {
+      advanceSentence();
+    }
+  }
+
+  function setMode(nextMode) {
+    if (mode === nextMode) return;
+    mode = nextMode;
+    Object.entries(modeButtons).forEach(([name, button]) => {
+      const isActive = name === mode;
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+    resetGame();
   }
 
   function resetGame() {
     window.clearInterval(timer);
     window.clearTimeout(transitionTimer);
-
     startedAt = null;
     timer = null;
     transitionTimer = null;
-    completedCorrectCharacters = 0;
-    keystrokes = 0;
+    transitioning = false;
+    finished = false;
+    completedCharacters = 0;
+    attemptedCharacters = 0;
     errors = 0;
-    isTransitioning = false;
-    isFinished = false;
-
-    shuffleSentences();
-
-    currentSentence = getNextSentence();
-    nextSentence = getNextSentence();
-
-    currentLine = currentLineElement;
-    nextLine = nextLineElement;
-
-    currentLine.className = "typing-sentence is-current";
-    nextLine.className = "typing-sentence is-next";
-
-    currentCharacters = renderSentence(currentLine, currentSentence);
-    renderSentence(nextLine, nextSentence);
-
-    inputElement.value = "";
-    inputElement.maxLength = currentSentence.length;
-    inputElement.disabled = false;
-
-    viewport.classList.remove("is-advancing", "no-transition");
-    hintElement.hidden = false;
-    resultElement.hidden = true;
-    statusElement.textContent = "Ketik kalimat sesuai teks yang tampil.";
-
-    updatePrompt();
-    updateStats();
+    previousValue = "";
+    currentSentence = choosePrompt();
+    input.disabled = false;
+    input.value = "";
+    hint.hidden = false;
+    result.hidden = true;
+    stage.classList.remove("is-advancing");
+    currentSentenceElement.classList.add("is-current");
+    currentSentenceElement.classList.remove("is-next");
+    nextSentenceElement.classList.add("is-next");
+    nextSentenceElement.classList.remove("is-current");
+    renderSentence(currentSentenceElement, currentSentence);
+    nextSentenceElement.replaceChildren();
+    stage.setAttribute("aria-label", `Kalimat: ${currentSentence}`);
+    timeLeftElement.textContent = String(duration);
+    wpmElement.textContent = "0";
+    accuracyElement.textContent = "100%";
+    progress.style.width = "100%";
+    progressBar.setAttribute("aria-valuenow", String(duration));
+    status.textContent = "Ketik kalimat sesuai teks yang tampil.";
+    input.focus();
   }
 
-  viewport.addEventListener("click", () => {
-    if (isFinished) return;
+  function createRaindrop() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const drop = document.createElement("span");
+    const fallDuration = 1.2 + Math.random();
+    drop.className = "typing-raindrop";
+    drop.style.left = `${Math.random() * 100}%`;
+    drop.style.setProperty("--fall-duration", `${fallDuration}s`);
+    rainLayer.appendChild(drop);
+    window.setTimeout(() => drop.remove(), fallDuration * 1000);
+  }
 
-    inputElement.focus();
-    inputElement.setSelectionRange(
-      inputElement.value.length,
-      inputElement.value.length,
-    );
-  });
-
-  inputElement.addEventListener("keydown", (event) => {
-    if (isFinished || isTransitioning) return;
-
-    if (
-      ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"].includes(event.key)
-    ) {
-      event.preventDefault();
+  function setRainEnabled(enabled) {
+    rainToggle.setAttribute("aria-pressed", String(enabled));
+    rainToggle.classList.toggle("button-primary", enabled);
+    rainLabel.textContent = enabled ? "Hujan: nyala" : "Hujan: mati";
+    if (enabled) {
+      createRaindrop();
+      rainTimer = window.setInterval(createRaindrop, 180);
       return;
     }
 
-    if (
-      event.key.length === 1 &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey &&
-      !event.isComposing &&
-      inputElement.value.length < currentSentence.length
-    ) {
-      const position = inputElement.value.length;
+    window.clearInterval(rainTimer);
+    rainTimer = null;
+    rainLayer.replaceChildren();
+  }
 
-      keystrokes += 1;
-
-      if (event.key !== currentSentence[position]) {
-        errors += 1;
-      }
-
-      startTimer();
-    }
-  });
-
-  inputElement.addEventListener("input", () => {
-    if (isFinished || isTransitioning) return;
-
-    inputElement.setSelectionRange(
-      inputElement.value.length,
-      inputElement.value.length,
-    );
-
-    updatePrompt();
-    updateStats();
-
-    if (inputElement.value.length >= currentSentence.length) {
-      advanceSentence();
-    }
-  });
-
-  inputElement.addEventListener("paste", (event) => {
-    event.preventDefault();
-  });
-
+  modeButtons.story.addEventListener("click", () => setMode("story"));
+  modeButtons.lyric.addEventListener("click", () => setMode("lyric"));
   document
     .getElementById("restart-button")
     .addEventListener("click", resetGame);
+  rainToggle.addEventListener("click", () => {
+    setRainEnabled(rainToggle.getAttribute("aria-pressed") !== "true");
+  });
+  input.addEventListener("input", onInput);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.preventDefault();
+  });
+  stage.addEventListener("click", () => input.focus());
 
   resetGame();
 })();
