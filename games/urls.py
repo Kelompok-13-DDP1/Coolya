@@ -7,4 +7,5 @@ app_name = "games"
 urlpatterns = [
     path("", views.index, name="index"),
     path("mengetik/", views.typing_game, name="typing"),
+    path("mengetik/skor/", views.submit_typing_score, name="submit_typing_score"),
 ]

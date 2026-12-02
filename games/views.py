@@ -1,7 +1,121 @@
+import json
+
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .models import TypingScore
+
+
+LEADERBOARD_LIMIT = 10
+
+
+def _leaderboard():
+    return TypingScore.objects.select_related("user").order_by(
+        "-score",
+        "-accuracy",
+        "user__username",
+    )[:LEADERBOARD_LIMIT]
+
+
+def _leaderboard_data():
+    return [
+        {
+            "username": entry.user.username,
+            "score": entry.score,
+            "accuracy": entry.accuracy,
+        }
+        for entry in _leaderboard()
+    ]
+
 
 def index(request):
-    return render(request, "games/index.html")
+    return render(
+        request,
+        "games/index.html",
+        {"leaderboard": _leaderboard()},
+    )
+
 
 def typing_game(request):
-    return render(request, "games/typing.html")
+    return render(
+        request,
+        "games/typing.html",
+        {"leaderboard": _leaderboard()},
+    )
+
+
+@require_POST
+def submit_typing_score(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"error": "Login diperlukan untuk menyimpan skor."},
+            status=401,
+        )
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Data skor tidak valid."}, status=400)
+
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "Data skor tidak valid."}, status=400)
+
+    correct_characters = payload.get("correct_characters")
+    attempted_characters = payload.get("attempted_characters")
+    errors = payload.get("errors")
+    values = (correct_characters, attempted_characters, errors)
+    if any(type(value) is not int for value in values):
+        return JsonResponse(
+            {"error": "Data skor harus berupa bilangan bulat."},
+            status=400,
+        )
+
+    if (
+        not 0 <= correct_characters <= 6000
+        or not 0 <= attempted_characters <= 12000
+        or not 0 <= errors <= attempted_characters
+        or correct_characters > attempted_characters - errors
+    ):
+        return JsonResponse({"error": "Nilai skor berada di luar batas."}, status=400)
+
+    score = (correct_characters + 2) // 5
+    accuracy = (
+        100
+        if attempted_characters == 0
+        else (
+            (attempted_characters - errors) * 100 + attempted_characters // 2
+        )
+        // attempted_characters
+    )
+    entry, created = TypingScore.objects.get_or_create(
+        user=request.user,
+        defaults={
+            "score": score,
+            "accuracy": accuracy,
+            "errors": errors,
+        },
+    )
+
+    updated = created
+    if not created:
+        updated = (
+            TypingScore.objects.filter(pk=entry.pk, score__lt=score).update(
+                score=score,
+                accuracy=accuracy,
+                errors=errors,
+                updated_at=timezone.now(),
+            )
+            > 0
+        )
+        entry.refresh_from_db()
+
+    return JsonResponse(
+        {
+            "updated": updated,
+            "score": entry.score,
+            "accuracy": entry.accuracy,
+            "leaderboard": _leaderboard_data(),
+        }
+    )

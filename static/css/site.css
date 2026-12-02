@@ -1713,8 +1713,116 @@ select {
 }
 
 .typing-result {
-  width: min(500px, 100%);
+  display: block;
+  width: min(700px, 100%);
   margin: 26px auto 0;
+}
+
+.typing-result h2 {
+  margin-bottom: 12px;
+}
+
+.typing-result > p {
+  margin-bottom: 6px;
+}
+
+.typing-result #score-save-status {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.typing-player-note {
+  margin: 0 0 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.typing-player-note a {
+  color: #24826a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.typing-leaderboard {
+  margin-top: 40px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.typing-leaderboard-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.typing-leaderboard-heading .eyebrow {
+  margin-bottom: 7px;
+}
+
+.typing-leaderboard-heading h2 {
+  margin-bottom: 0;
+}
+
+.typing-leaderboard-note {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.typing-ranking {
+  display: grid;
+  gap: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.typing-ranking li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.typing-ranking li:last-child {
+  border-bottom: 0;
+}
+
+.typing-ranking .rank {
+  min-width: 24px;
+  color: var(--muted);
+}
+
+.typing-ranking-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.typing-ranking-score {
+  min-width: 80px;
+  color: var(--ink);
+  font-weight: 800;
+  text-align: right;
+}
+
+.typing-ranking-accuracy {
+  min-width: 105px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.typing-leaderboard-empty {
+  margin: 18px 0 0;
+  color: var(--muted);
 }
 
 .rain-layer {
@@ -1758,6 +1866,24 @@ select {
 
   .typing-stat strong {
     font-size: 1.2rem;
+  }
+
+  .typing-leaderboard-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .typing-leaderboard-note {
+    text-align: left;
+  }
+
+  .typing-ranking li {
+    gap: 9px;
+  }
+
+  .typing-ranking-accuracy {
+    min-width: auto;
   }
 }
 

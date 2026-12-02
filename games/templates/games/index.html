@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Game · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3" />
   </head>
 
   <body>
@@ -51,6 +51,8 @@
           <span class="feature-link">Segera hadir</span>
         </article>
       </section>
+
+      {% include "games/_leaderboard.html" %}
     </main>
 
     <footer class="site-footer">
