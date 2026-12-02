@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Kelompok - MATIL Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5fa;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+        }
+
+        h1 {
+            color: #37345c;
+        }
+
+        p {
+            color: #666;
+        }
+
+        button {
+            background: #7771c9;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #7771c9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="{% url 'participation:dashboard' %}">
+            ← Kembali ke Dashboard
+        </a>
+
+        <h1>Buat Kelompok Baru</h1>
+        <p>Mulai perjalanan kerja kelompokmu di MATIL Tracker!</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Buat Kelompok</button>
+        </form>
+    </div>
+</body>
+</html>
