@@ -1,0 +1,83 @@
+{% extends "lost_found/base.html" %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'lost_found:list' %}">← Kembali ke daftar</a>
+
+<section class="detail-layout">
+  <div class="detail-media">
+    {% if item.image %}
+    <img src="{{ item.image.url }}" alt="Foto {{ item.title }}" />
+    {% else %}
+    <div class="detail-image-empty" aria-hidden="true">⌕</div>
+    {% endif %}
+  </div>
+
+  <div class="detail-copy">
+    <div class="item-meta" style="justify-content: flex-start">
+      <span class="pill {% if item.kind == 'lost' %}pill-peach{% else %}pill-green{% endif %}">
+        {{ item.get_kind_display }}
+      </span>
+      {% if item.is_resolved %}
+      <span class="pill pill-lilac">Selesai</span>
+      {% endif %}
+    </div>
+
+    <h1>{{ item.title }}</h1>
+
+    <div class="detail-facts">
+      <div>
+        <span>Lokasi</span>
+        <strong>{{ item.location }}</strong>
+      </div>
+      <div>
+        <span>Tanggal</span>
+        <strong>{{ item.event_date|date:"d M Y" }}</strong>
+      </div>
+      <div>
+        <span>Kategori</span>
+        <strong>{{ item.get_category_display }}</strong>
+      </div>
+    </div>
+
+    <h2>Ciri-ciri</h2>
+    <p class="body-copy">{{ item.description|linebreaksbr }}</p>
+
+    <div class="contact-box">
+      <p class="eyebrow">KONTAK PELAPOR</p>
+      {% if user.is_authenticated %}
+      <strong>{{ item.contact }}</strong>
+      <small>Dilaporkan oleh {{ item.reporter.username }} · {{ item.created_at|date:"d M Y" }}</small>
+      {% else %}
+      <small>
+        <a href="{% url 'login' %}?next={{ request.path|urlencode }}"><strong>Masuk</strong></a>
+        untuk melihat kontak pelapor.
+      </small>
+      {% endif %}
+    </div>
+
+    {% if is_owner %}
+    <div class="form-actions inline-form">
+      <a class="button button-quiet" href="{% url 'lost_found:update' item.pk %}">Ubah</a>
+
+      <form method="post" action="{% url 'lost_found:toggle_resolved' item.pk %}">
+        {% csrf_token %}
+        <button class="button button-primary" type="submit">
+          {% if item.is_resolved %}Buka kembali{% else %}Tandai selesai{% endif %}
+        </button>
+      </form>
+
+      <form
+        method="post"
+        action="{% url 'lost_found:delete' item.pk %}"
+        onsubmit="return confirm('Hapus laporan ini? Tindakan ini tidak bisa dibatalkan.');"
+      >
+        {% csrf_token %}
+        <button class="button button-quiet" type="submit">Hapus</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
