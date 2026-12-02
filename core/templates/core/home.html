@@ -17,7 +17,7 @@
       <nav class="main-nav">
         <a href="#fitur">Fitur</a>
         <a href="/notifikasi">Notif</a>
-        <a href="#fitur">Lost & Found</a>
+        <a href="{% url 'lost_found:list' %}">Lost & Found</a>
         <a href="#fitur">Kerkom</a>
         <a href="#fitur">Game</a>
         <a href="#tentang">Tentang</a>
@@ -103,7 +103,10 @@
           <span class="feature-link">Atur jadwal ↗</span>
         </a>
 
-        <a class="feature-card feature-lime" href="#">
+        <a
+          class="feature-card feature-lime"
+          href="{% url 'lost_found:list' %}"
+        >
           <span class="feature-index">02 / KOMUNITAS</span>
           <span class="feature-icon">⌕</span>
           <h3>Lost &amp; Found</h3>
