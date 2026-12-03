@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Game · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5" />
   </head>
 
   <body>
@@ -47,10 +47,17 @@
           <span class="feature-index">02 / PUZZLE</span>
           <span class="feature-icon" aria-hidden="true">▦</span>
           <h3>Puzzle blok</h3>
-          <p>Susun lima bentuk ke papan 4×4 sebelum waktunya habis.</p>
-          <span class="feature-link">Segera hadir</span>
+          <p>Susun bentuk tile acak ke papan 4×4 sebelum waktunya habis.</p>
+          <span class="feature-link"
+            ><a class="feature-link" href="{% url 'games:puzzle' %}"
+              >Mainkan ↗</a
+            ></span
+          >
         </article>
       </section>
+
+      {% include "games/_leaderboard.html" %}
+      {% include "games/_puzzle_leaderboard.html" %}
     </main>
 
     <footer class="site-footer">

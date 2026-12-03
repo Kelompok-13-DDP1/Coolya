@@ -9,8 +9,8 @@
       content="Latih kecepatan mengetik dengan tantangan cerita dan lirik di CoolYa!."
     />
     <title>Game Mengetik · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=2" />
-    <script src="{% static 'js/typing_game.js' %}?v=2" defer></script>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5" />
+    <script src="{% static 'js/typing_game.js' %}?v=3" defer></script>
   </head>
 
   <body>
@@ -27,7 +27,17 @@
     <main class="page-wrap">
       <a class="back-link" href="{% url 'games:index' %}">← Semua game</a>
 
-      <section class="typing-page" aria-labelledby="typing-title">
+      <section
+        class="typing-page"
+        id="typing-game"
+        aria-labelledby="typing-title"
+        data-score-url="{% url 'games:submit_typing_score' %}"
+        data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+      >
+        {% if user.is_authenticated %}
+        <form id="typing-csrf-form" hidden>{% csrf_token %}</form>
+        {% endif %}
+
         <div class="typing-heading">
           <p class="eyebrow">COOLYA! · GAME MENGETIK</p>
           <h1 id="typing-title">Ketik dengan fokus.</h1>
@@ -36,6 +46,13 @@
             mengetik.
           </p>
         </div>
+
+        <p class="typing-player-note">
+          {% if user.is_authenticated %} Skor terbaik akan disimpan untuk
+          <strong>{{ user.username }}</strong>. {% else %}
+          <a href="{% url 'login' %}?next={% url 'games:typing' %}">Masuk</a>
+          untuk menyimpan skor ke leaderboard. {% endif %}
+        </p>
 
         <div class="typing-controls" aria-label="Pengaturan permainan">
           <div class="typing-modes" role="group" aria-label="Pilih suasana">
@@ -148,10 +165,14 @@
           <p class="eyebrow">RONDE SELESAI</p>
           <h2>Bagus, kamu berhasil!</h2>
           <p>Kecepatan: <strong id="final-wpm">0 WPM</strong></p>
+          <p>Skor ronde ini: <strong id="final-score">0 WPM</strong></p>
           <p>Akurasi: <strong id="final-accuracy">100%</strong></p>
           <p>Kesalahan: <strong id="final-errors">0</strong></p>
+          <p id="score-save-status" aria-live="polite"></p>
         </section>
       </section>
+
+      {% include "games/_leaderboard.html" %}
     </main>
 
     <footer class="site-footer">

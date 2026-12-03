@@ -24,6 +24,7 @@
     ],
   };
 
+  const game = document.getElementById("typing-game");
   const stage = document.getElementById("typing-stage");
   let currentSentenceElement = document.getElementById("current-sentence");
   let nextSentenceElement = document.getElementById("next-sentence");
@@ -39,6 +40,11 @@
   const rainLayer = document.getElementById("rain-layer");
   const rainToggle = document.getElementById("rain-toggle");
   const rainLabel = document.getElementById("rain-label");
+  const scoreSaveStatus = document.getElementById("score-save-status");
+  const leaderboardList = document.getElementById("typing-leaderboard-list");
+  const leaderboardEmpty = document.querySelector(
+    ".typing-leaderboard-empty",
+  );
   const modeButtons = {
     story: document.getElementById("story-mode"),
     lyric: document.getElementById("lyric-mode"),
@@ -56,6 +62,7 @@
   let rainTimer = null;
   let transitioning = false;
   let finished = false;
+  let roundNumber = 0;
 
   function choosePrompt() {
     const bank = prompts[mode];
@@ -92,6 +99,17 @@
       : Math.min((Date.now() - startedAt) / 1000, duration);
   }
 
+  function getCorrectCharacters() {
+    const typedCharacters = input.value.slice(0, currentSentence.length);
+    let correctInProgress = 0;
+    for (let index = 0; index < typedCharacters.length; index += 1) {
+      if (typedCharacters[index] === currentSentence[index]) {
+        correctInProgress += 1;
+      }
+    }
+    return completedCharacters + correctInProgress;
+  }
+
   function updateStats() {
     const elapsed = getElapsedSeconds();
     const remaining = Math.max(0, Math.ceil(duration - elapsed));
@@ -101,14 +119,7 @@
         : Math.round(
             ((attemptedCharacters - errors) / attemptedCharacters) * 100,
           );
-    const typedCharacters = input.value.slice(0, currentSentence.length);
-    let correctInProgress = 0;
-    for (let index = 0; index < typedCharacters.length; index += 1) {
-      if (typedCharacters[index] === currentSentence[index]) {
-        correctInProgress += 1;
-      }
-    }
-    const correctCharacters = completedCharacters + correctInProgress;
+    const correctCharacters = getCorrectCharacters();
     const wpm =
       elapsed === 0
         ? 0
@@ -144,7 +155,100 @@
     document.getElementById("final-accuracy").textContent =
       accuracyElement.textContent;
     document.getElementById("final-errors").textContent = String(errors);
+    document.getElementById("final-score").textContent =
+      `${wpmElement.textContent} WPM`;
     result.hidden = false;
+
+    if (game.dataset.authenticated === "true") {
+      submitScore(
+        getCorrectCharacters(),
+        attemptedCharacters,
+        errors,
+        roundNumber,
+      );
+    } else {
+      scoreSaveStatus.textContent =
+        "Masuk untuk menyimpan skor ini ke leaderboard.";
+    }
+  }
+
+  function renderLeaderboard(entries) {
+    leaderboardList.replaceChildren();
+
+    entries.forEach((entry, index) => {
+      const item = document.createElement("li");
+      const rank = document.createElement("span");
+      const name = document.createElement("span");
+      const score = document.createElement("span");
+      const accuracy = document.createElement("span");
+
+      rank.className = "rank";
+      rank.textContent = String(index + 1);
+      name.className = "typing-ranking-name";
+      name.textContent = entry.username;
+      score.className = "typing-ranking-score";
+      score.textContent = `${entry.score} WPM`;
+      accuracy.className = "typing-ranking-accuracy";
+      accuracy.textContent = `${entry.accuracy}% akurasi`;
+
+      item.append(rank, name, score, accuracy);
+      leaderboardList.appendChild(item);
+    });
+
+    leaderboardEmpty.hidden = entries.length > 0;
+  }
+
+  async function submitScore(
+    correctCharacters,
+    totalAttempts,
+    totalErrors,
+    submittedRound,
+  ) {
+    const csrfInput = document.querySelector(
+      "#typing-csrf-form [name=csrfmiddlewaretoken]",
+    );
+    if (!csrfInput) {
+      scoreSaveStatus.textContent =
+        "Token keamanan tidak ditemukan. Muat ulang halaman sebelum mencoba lagi.";
+      return;
+    }
+
+    scoreSaveStatus.textContent = "Menyimpan skor terbaik...";
+
+    try {
+      const response = await fetch(game.dataset.scoreUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfInput.value,
+        },
+        body: JSON.stringify({
+          correct_characters: correctCharacters,
+          attempted_characters: totalAttempts,
+          errors: totalErrors,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Skor tidak dapat disimpan.");
+      }
+      if (!Array.isArray(data.leaderboard)) {
+        throw new Error("Respons leaderboard tidak valid.");
+      }
+
+      renderLeaderboard(data.leaderboard);
+      if (roundNumber === submittedRound) {
+        scoreSaveStatus.textContent = data.updated
+          ? `Rekor diperbarui menjadi ${data.score} WPM.`
+          : `Rekor terbaikmu tetap ${data.score} WPM.`;
+      }
+    } catch (error) {
+      console.error("Gagal menyimpan skor game mengetik.", error);
+      if (roundNumber === submittedRound) {
+        scoreSaveStatus.textContent =
+          "Skor gagal disimpan. Periksa koneksi lalu coba ronde baru.";
+      }
+    }
   }
 
   function getInsertedCharacters(before, after) {
@@ -240,6 +344,7 @@
   }
 
   function resetGame() {
+    roundNumber += 1;
     window.clearInterval(timer);
     window.clearTimeout(transitionTimer);
     startedAt = null;
@@ -256,6 +361,7 @@
     input.value = "";
     hint.hidden = false;
     result.hidden = true;
+    scoreSaveStatus.textContent = "";
     stage.classList.remove("is-advancing");
     currentSentenceElement.classList.add("is-current");
     currentSentenceElement.classList.remove("is-next");
