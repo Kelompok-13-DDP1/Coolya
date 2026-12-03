@@ -50,9 +50,7 @@
         <p class="typing-player-note">
           {% if user.is_authenticated %} Skor terbaik akan disimpan untuk
           <strong>{{ user.username }}</strong>. {% else %}
-          <a href="{% url 'login' %}?next={% url 'games:typing' %}"
-            >Masuk</a
-          >
+          <a href="{% url 'login' %}?next={% url 'games:typing' %}">Masuk</a>
           untuk menyimpan skor ke leaderboard. {% endif %}
         </p>
 

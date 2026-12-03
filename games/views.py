@@ -119,3 +119,6 @@ def submit_typing_score(request):
             "leaderboard": _leaderboard_data(),
         }
     )
+
+def block_puzzle(request):
+    return render(request, "games/puzzle.html")
