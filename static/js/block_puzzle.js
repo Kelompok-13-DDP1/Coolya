@@ -1,13 +1,22 @@
 (() => {
-  const boardSize = 4;
-  const gameDuration = 90;
+  const root = document.querySelector("[data-block-puzzle]");
+  if (!root) return;
 
-  // Luas piece: 4 + 4 + 3 + 3 + 2 = 16 kotak.
-  const startingPieces = [
+  const SIZE = 4;
+  const ROUND_SECONDS = 90;
+  const boardElement = root.querySelector("[data-puzzle-board]");
+  const trayElement = root.querySelector("[data-piece-tray]");
+  const statusElement = root.querySelector("[data-puzzle-status]");
+  const timerElement = root.querySelector("[data-timer]");
+  const resultElement = root.querySelector("[data-puzzle-result]");
+  const startButton = root.querySelector("[data-start-game]");
+  const rotateButton = root.querySelector("[data-rotate-piece]");
+
+  const originalPieces = [
     {
-      id: "bar-a",
+      id: "line-a",
       name: "Garis A",
-      color: "#b7d985",
+      color: "#8bc8a8",
       cells: [
         [0, 0],
         [0, 1],
@@ -16,9 +25,9 @@
       ],
     },
     {
-      id: "bar-b",
+      id: "line-b",
       name: "Garis B",
-      color: "#c4b4e8",
+      color: "#a7c8e8",
       cells: [
         [0, 0],
         [0, 1],
@@ -29,7 +38,7 @@
     {
       id: "corner-a",
       name: "Sudut A",
-      color: "#f2bd9d",
+      color: "#e7b78e",
       cells: [
         [0, 0],
         [0, 1],
@@ -39,7 +48,7 @@
     {
       id: "corner-b",
       name: "Sudut B",
-      color: "#9cc8c5",
+      color: "#c0a7df",
       cells: [
         [0, 1],
         [1, 0],
@@ -48,8 +57,8 @@
     },
     {
       id: "domino",
-      name: "Dua kotak",
-      color: "#edcf77",
+      name: "Dobel",
+      color: "#e7cf73",
       cells: [
         [0, 0],
         [0, 1],
@@ -57,341 +66,513 @@
     },
   ];
 
-  const boardElement = document.getElementById("puzzle-board");
-  const trayElement = document.getElementById("piece-tray");
-  const timeElement = document.getElementById("puzzle-time");
-  const piecesLeftElement = document.getElementById("pieces-left");
-  const moveCountElement = document.getElementById("move-count");
-  const statusElement = document.getElementById("puzzle-status");
-  const rotateButton = document.getElementById("rotate-piece");
-  const startButton = document.getElementById("start-puzzle");
-  const resetButton = document.getElementById("reset-puzzle");
-  const resultElement = document.getElementById("puzzle-result");
-
-  let pieces = [];
-  let board = [];
+  let pieces = makePieces();
+  let board = Array(SIZE * SIZE).fill(null);
+  let state = "idle";
   let selectedPieceId = null;
-  let remainingTime = gameDuration;
-  let validMoves = 0;
-  let invalidAttempts = 0;
-  let timer = null;
-  let isPlaying = false;
-  let isFinished = false;
+  let remaining = ROUND_SECONDS;
+  let timerId = null;
+  let pointerDrag = null;
+  let hoveredIndex = null;
+  let suppressClickUntil = 0;
+  let dragGhost = null;
 
-  function copyStartingPieces() {
-    return startingPieces.map((piece) => ({
+  function makePieces() {
+    return originalPieces.map((piece) => ({
       ...piece,
-      cells: piece.cells.map(([row, column]) => [row, column]),
-      placed: false,
+      cells: piece.cells.map(([row, col]) => [row, col]),
+      placedCells: [],
     }));
   }
 
-  function getPiece(pieceId) {
-    return pieces.find((piece) => piece.id === pieceId);
-  }
+  function normalized(cells) {
+    const minRow = Math.min(...cells.map(([row]) => row));
+    const minCol = Math.min(...cells.map(([, col]) => col));
 
-  function updateStats() {
-    timeElement.textContent = remainingTime;
-    piecesLeftElement.textContent = pieces.filter(
-      (piece) => !piece.placed,
-    ).length;
-    moveCountElement.textContent = validMoves;
-  }
-
-  function renderBoard() {
-    boardElement.replaceChildren();
-
-    for (let row = 0; row < boardSize; row += 1) {
-      for (let column = 0; column < boardSize; column += 1) {
-        const cell = document.createElement("button");
-        cell.type = "button";
-        cell.className = "puzzle-cell";
-        cell.dataset.row = row;
-        cell.dataset.column = column;
-        cell.setAttribute(
-          "aria-label",
-          `Baris ${row + 1}, kolom ${column + 1}`,
-        );
-
-        const pieceId = board[row][column];
-
-        if (pieceId) {
-          const piece = getPiece(pieceId);
-          cell.classList.add("is-filled");
-          cell.style.setProperty("--piece-color", piece.color);
-          cell.title = `${piece.name}. Klik tanpa memilih piece untuk mengambilnya kembali.`;
-        }
-
-        boardElement.appendChild(cell);
-      }
-    }
-  }
-
-  function renderPieceShape(piece, shapeElement) {
-    const rowCount = Math.max(...piece.cells.map(([row]) => row)) + 1;
-    const columnCount =
-      Math.max(...piece.cells.map(([, column]) => column)) + 1;
-    const filledCells = new Set(
-      piece.cells.map(([row, column]) => `${row},${column}`),
-    );
-
-    shapeElement.replaceChildren();
-    shapeElement.style.gridTemplateColumns = `repeat(${columnCount}, 18px)`;
-
-    for (let row = 0; row < rowCount; row += 1) {
-      for (let column = 0; column < columnCount; column += 1) {
-        const miniCell = document.createElement("span");
-        miniCell.className = "piece-mini-cell";
-
-        if (filledCells.has(`${row},${column}`)) {
-          miniCell.classList.add("is-filled");
-          miniCell.style.setProperty("--piece-color", piece.color);
-        }
-
-        shapeElement.appendChild(miniCell);
-      }
-    }
-  }
-
-  function renderTray() {
-    trayElement.replaceChildren();
-
-    pieces
-      .filter((piece) => !piece.placed)
-      .forEach((piece) => {
-        const pieceButton = document.createElement("button");
-        pieceButton.type = "button";
-        pieceButton.className = "puzzle-piece";
-        pieceButton.dataset.pieceId = piece.id;
-        pieceButton.disabled = !isPlaying;
-
-        if (piece.id === selectedPieceId) {
-          pieceButton.classList.add("is-selected");
-        }
-
-        const shapeElement = document.createElement("span");
-        shapeElement.className = "piece-shape";
-        renderPieceShape(piece, shapeElement);
-
-        const nameElement = document.createElement("span");
-        nameElement.className = "piece-name";
-        nameElement.textContent = piece.name;
-
-        pieceButton.append(shapeElement, nameElement);
-        trayElement.appendChild(pieceButton);
-      });
-
-    rotateButton.disabled = !isPlaying || !selectedPieceId;
+    return cells.map(([row, col]) => [row - minRow, col - minCol]);
   }
 
   function rotateCells(cells) {
-    const rotated = cells.map(([row, column]) => [column, -row]);
-    const minRow = Math.min(...rotated.map(([row]) => row));
-    const minColumn = Math.min(...rotated.map(([, column]) => column));
-
-    return rotated.map(([row, column]) => [row - minRow, column - minColumn]);
+    return normalized(cells.map(([row, col]) => [col, -row]));
   }
 
-  function tryPlacePiece(row, column) {
-    const piece = getPiece(selectedPieceId);
+  function getPiece(id) {
+    return pieces.find((piece) => piece.id === id);
+  }
 
-    if (!piece) {
-      statusElement.textContent = "Pilih piece dari tray terlebih dahulu.";
-      return;
-    }
+  function getCoordinates(piece, anchorIndex) {
+    const anchorRow = Math.floor(anchorIndex / SIZE);
+    const anchorCol = anchorIndex % SIZE;
 
-    const targetCells = piece.cells.map(([pieceRow, pieceColumn]) => [
-      row + pieceRow,
-      column + pieceColumn,
-    ]);
+    return piece.cells.map(([row, col]) => [anchorRow + row, anchorCol + col]);
+  }
 
-    const outsideBoard = targetCells.some(
-      ([targetRow, targetColumn]) =>
-        targetRow < 0 ||
-        targetRow >= boardSize ||
-        targetColumn < 0 ||
-        targetColumn >= boardSize,
-    );
+  function canPlace(piece, anchorIndex) {
+    return getCoordinates(piece, anchorIndex).every(([row, col]) => {
+      if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) {
+        return false;
+      }
 
-    const overlaps = targetCells.some(
-      ([targetRow, targetColumn]) => board[targetRow][targetColumn] !== null,
-    );
-
-    if (outsideBoard || overlaps) {
-      invalidAttempts += 1;
-      statusElement.textContent = outsideBoard
-        ? "Piece keluar dari papan. Coba posisi lain atau putar piece."
-        : "Kotaknya bertumpuk dengan piece lain. Coba posisi lain.";
-      updateStats();
-      return;
-    }
-
-    targetCells.forEach(([targetRow, targetColumn]) => {
-      board[targetRow][targetColumn] = piece.id;
+      return board[row * SIZE + col] === null;
     });
-
-    piece.placed = true;
-    selectedPieceId = null;
-    validMoves += 1;
-
-    renderBoard();
-    renderTray();
-    updateStats();
-
-    if (pieces.every((item) => item.placed)) {
-      finishGame(true);
-    } else {
-      statusElement.textContent = "Piece terpasang. Pilih piece berikutnya.";
-    }
   }
 
-  function returnPieceToTray(pieceId) {
-    const piece = getPiece(pieceId);
+  function shapeMarkup(piece, className = "piece-mini") {
+    const maxRow = Math.max(...piece.cells.map(([row]) => row));
+    const maxCol = Math.max(...piece.cells.map(([, col]) => col));
+    const occupied = new Set(piece.cells.map(([row, col]) => `${row},${col}`));
 
-    if (!piece) return;
+    let cellsMarkup = "";
 
-    for (let row = 0; row < boardSize; row += 1) {
-      for (let column = 0; column < boardSize; column += 1) {
-        if (board[row][column] === pieceId) {
-          board[row][column] = null;
-        }
+    for (let row = 0; row <= maxRow; row += 1) {
+      for (let col = 0; col <= maxCol; col += 1) {
+        const filled = occupied.has(`${row},${col}`);
+        cellsMarkup += `<span class="piece-dot${
+          filled ? " is-piece-cell" : ""
+        }"></span>`;
       }
     }
 
-    piece.placed = false;
-    selectedPieceId = pieceId;
-
-    renderBoard();
-    renderTray();
-    updateStats();
-    statusElement.textContent = `${piece.name} dikembalikan ke tray.`;
+    return `<span class="${className}"
+      style="--piece-color:${piece.color};--shape-columns:${maxCol + 1}">
+      ${cellsMarkup}
+    </span>`;
   }
 
-  function finishGame(won) {
-    if (isFinished) return;
+  function pieceOptionMarkup(piece) {
+    const isPlaced = piece.placedCells.length > 0;
+    const isSelected = selectedPieceId === piece.id;
 
-    isFinished = true;
-    isPlaying = false;
-    window.clearInterval(timer);
-    timer = null;
+    return `<button
+      class="piece-option${isSelected ? " is-selected" : ""}${isPlaced ? " is-placed" : ""}"
+      type="button"
+      data-piece-id="${piece.id}"
+      aria-label="${piece.name}${isPlaced ? ", sudah di papan" : ""}"
+      aria-pressed="${isSelected}"
+      ${state !== "playing" || isPlaced ? "disabled" : ""}>
+      ${shapeMarkup(piece)}
+      <span class="piece-name">${piece.name}</span>
+      <span class="piece-check" aria-hidden="true">✓</span>
+    </button>`;
+  }
 
-    document.getElementById("result-title").textContent = won
-      ? "Puzzle selesai!"
-      : "Waktu habis";
+  function renderTray() {
+    trayElement.innerHTML = pieces.map(pieceOptionMarkup).join("");
+  }
 
-    document.getElementById("result-time").textContent =
-      `${remainingTime} detik`;
+  function previewAt(index) {
+    if (selectedPieceId === null || index === null) return null;
 
-    document.getElementById("result-moves").textContent = validMoves;
-    document.getElementById("result-errors").textContent = invalidAttempts;
+    const piece = getPiece(selectedPieceId);
+    if (!piece) return null;
 
-    resultElement.hidden = false;
-    startButton.disabled = true;
-    rotateButton.disabled = true;
+    const coordinates = getCoordinates(piece, index);
+    const valid = coordinates.every(
+      ([row, col]) =>
+        row >= 0 &&
+        row < SIZE &&
+        col >= 0 &&
+        col < SIZE &&
+        board[row * SIZE + col] === null,
+    );
+
+    return { piece, coordinates, valid };
+  }
+
+  function renderBoard() {
+    const preview = previewAt(hoveredIndex);
+    const previewIndices = new Set(
+      preview
+        ? preview.coordinates
+            .filter(
+              ([row, col]) => row >= 0 && row < SIZE && col >= 0 && col < SIZE,
+            )
+            .map(([row, col]) => row * SIZE + col)
+        : [],
+    );
+
+    if (boardElement.children.length !== SIZE * SIZE) {
+      boardElement.innerHTML = Array.from(
+        { length: SIZE * SIZE },
+        (_, index) =>
+          `<button
+          class="puzzle-cell"
+          type="button"
+          role="gridcell"
+          data-cell-index="${index}"
+          aria-label="Baris ${Math.floor(index / SIZE) + 1}, kolom ${(index % SIZE) + 1}">
+        </button>`,
+      ).join("");
+    }
+
+    Array.from(boardElement.children).forEach((cell, index) => {
+      const pieceId = board[index];
+      const piece = pieceId ? getPiece(pieceId) : null;
+      const isPreview = previewIndices.has(index);
+
+      cell.className = "puzzle-cell";
+
+      if (piece) cell.classList.add("is-filled");
+
+      if (isPreview) {
+        cell.classList.add(preview.valid ? "is-preview" : "is-preview-invalid");
+      }
+
+      if (piece) {
+        cell.style.setProperty("--piece-color", piece.color);
+      } else {
+        cell.style.removeProperty("--piece-color");
+      }
+
+      if (pieceId) {
+        cell.dataset.pieceId = pieceId;
+      } else {
+        delete cell.dataset.pieceId;
+      }
+
+      cell.disabled = state !== "playing";
+      cell.setAttribute(
+        "aria-label",
+        `Baris ${Math.floor(index / SIZE) + 1}, kolom ${(index % SIZE) + 1}${
+          piece ? `, ${piece.name}` : ""
+        }`,
+      );
+    });
+  }
+
+  function render() {
     renderTray();
+    renderBoard();
 
-    statusElement.textContent = won
-      ? "Keren, semua piece berhasil masuk!"
-      : "Belum selesai. Tekan Ulangi untuk mencoba lagi.";
+    rotateButton.disabled = state !== "playing" || selectedPieceId === null;
+
+    startButton.textContent =
+      state === "playing"
+        ? "Mulai ulang"
+        : state === "idle"
+          ? "Mulai"
+          : "Main lagi";
+
+    timerElement.textContent = String(remaining).padStart(2, "0");
+    root.classList.toggle("is-playing", state === "playing");
+    root.classList.toggle("is-finished", state === "won" || state === "lost");
+  }
+
+  function setStatus(message) {
+    statusElement.textContent = message;
+  }
+
+  function clearGhost() {
+    if (dragGhost) dragGhost.remove();
+    dragGhost = null;
+  }
+
+  function updateGhost(piece, x, y) {
+    if (!dragGhost) {
+      dragGhost = document.createElement("div");
+      dragGhost.className = "puzzle-drag-ghost";
+      document.body.appendChild(dragGhost);
+    }
+
+    dragGhost.innerHTML = shapeMarkup(piece, "piece-mini piece-ghost");
+    dragGhost.style.left = `${x + 14}px`;
+    dragGhost.style.top = `${y + 14}px`;
   }
 
   function startGame() {
-    if (isPlaying || isFinished) return;
+    window.clearInterval(timerId);
 
-    isPlaying = true;
-    startButton.disabled = true;
-    resultElement.hidden = true;
+    pieces = makePieces();
+    board = Array(SIZE * SIZE).fill(null);
+    selectedPieceId = null;
+    hoveredIndex = null;
+    remaining = ROUND_SECONDS;
+    state = "playing";
+    resultElement.textContent = "";
 
-    renderTray();
-    statusElement.textContent =
-      "Pilih piece, putar jika perlu, lalu klik kotak tujuan di papan.";
+    setStatus(
+      "Seret piece ke papan, atau pilih piece lalu klik sel tempat piece dimulai.",
+    );
 
-    timer = window.setInterval(() => {
-      remainingTime -= 1;
-      updateStats();
+    render();
 
-      if (remainingTime <= 0) {
-        remainingTime = 0;
-        updateStats();
+    timerId = window.setInterval(() => {
+      remaining -= 1;
+
+      if (remaining <= 0) {
+        remaining = 0;
         finishGame(false);
+      } else {
+        timerElement.textContent = String(remaining).padStart(2, "0");
       }
     }, 1000);
   }
 
-  function resetGame() {
-    window.clearInterval(timer);
+  function finishGame(won) {
+    window.clearInterval(timerId);
 
-    pieces = copyStartingPieces();
-    board = Array.from({ length: boardSize }, () =>
-      Array(boardSize).fill(null),
-    );
+    state = won ? "won" : "lost";
     selectedPieceId = null;
-    remainingTime = gameDuration;
-    validMoves = 0;
-    invalidAttempts = 0;
-    timer = null;
-    isPlaying = false;
-    isFinished = false;
+    hoveredIndex = null;
 
-    resultElement.hidden = true;
-    startButton.disabled = false;
-    statusElement.textContent = "Tekan Mulai untuk memulai timer.";
+    resultElement.textContent = won
+      ? `Berhasil! Kamu menyelesaikan puzzle dengan ${remaining} detik tersisa.`
+      : "Waktunya habis. Tekan “Main lagi” untuk mencoba kembali.";
+
+    setStatus(won ? "Papan terisi penuh. Keren!" : "Permainan selesai.");
+    clearGhost();
+    render();
+  }
+
+  function placePiece(piece, anchorIndex) {
+    if (!piece || !canPlace(piece, anchorIndex)) {
+      setStatus(
+        "Piece bertabrakan atau keluar dari papan. Coba sel lain atau putar dengan tombol R.",
+      );
+
+      hoveredIndex = null;
+      renderBoard();
+      return false;
+    }
+
+    const coordinates = getCoordinates(piece, anchorIndex);
+    piece.placedCells = coordinates.map(([row, col]) => row * SIZE + col);
+    piece.placedCells.forEach((index) => {
+      board[index] = piece.id;
+    });
+
+    selectedPieceId = null;
+    hoveredIndex = null;
+    setStatus(
+      `${piece.name} ditempatkan. Susun piece lainnya sampai papan penuh.`,
+    );
+
+    if (pieces.every((item) => item.placedCells.length > 0)) {
+      finishGame(true);
+    } else {
+      render();
+    }
+
+    return true;
+  }
+
+  function pickUpPiece(pieceId) {
+    const piece = getPiece(pieceId);
+    if (!piece || piece.placedCells.length === 0) return;
+
+    piece.placedCells.forEach((index) => {
+      board[index] = null;
+    });
+
+    piece.placedCells = [];
+    selectedPieceId = piece.id;
+    hoveredIndex = null;
+
+    setStatus(`${piece.name} diambil. Putar dengan R, lalu tempatkan kembali.`);
+    render();
+  }
+
+  function rotateSelectedPiece() {
+    if (state !== "playing" || selectedPieceId === null) return;
+
+    const piece = getPiece(selectedPieceId);
+    if (!piece) return;
+
+    piece.cells = rotateCells(piece.cells);
+    setStatus(
+      `${piece.name} diputar. Seret atau klik papan untuk menempatkannya.`,
+    );
+
+    if (pointerDrag?.dragging) {
+      const option = trayElement.querySelector(`[data-piece-id="${piece.id}"]`);
+
+      if (option) {
+        option.innerHTML =
+          `${shapeMarkup(piece)}` +
+          `<span class="piece-name">${piece.name}</span>` +
+          `<span class="piece-check" aria-hidden="true">✓</span>`;
+      }
+
+      updateGhost(piece, pointerDrag.x, pointerDrag.y);
+    } else {
+      renderTray();
+    }
 
     renderBoard();
-    renderTray();
-    updateStats();
+  }
+
+  function boardCellAtPoint(x, y) {
+    const element = document.elementFromPoint(x, y);
+    const cell = element?.closest("[data-cell-index]");
+
+    return cell && boardElement.contains(cell)
+      ? Number(cell.dataset.cellIndex)
+      : null;
   }
 
   trayElement.addEventListener("click", (event) => {
-    const button = event.target.closest(".puzzle-piece");
+    if (Date.now() < suppressClickUntil) return;
 
-    if (!button || !isPlaying) return;
+    const button = event.target.closest("[data-piece-id]");
+    if (!button || state !== "playing") return;
 
-    const pieceId = button.dataset.pieceId;
-    selectedPieceId = selectedPieceId === pieceId ? null : pieceId;
+    const piece = getPiece(button.dataset.pieceId);
+    if (!piece || piece.placedCells.length > 0) return;
+
+    selectedPieceId = piece.id;
+    setStatus(
+      `${piece.name} dipilih. Tekan R untuk memutar, lalu klik papan atau seret piece.`,
+    );
 
     renderTray();
-
-    statusElement.textContent = selectedPieceId
-      ? "Klik kotak kiri-atas tujuan piece di papan."
-      : "Pilih piece dari tray.";
+    renderBoard();
   });
+
+  trayElement.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest("[data-piece-id]");
+    if (!button || event.button !== 0 || state !== "playing") return;
+
+    const piece = getPiece(button.dataset.pieceId);
+    if (!piece || piece.placedCells.length > 0) return;
+
+    pointerDrag = {
+      pieceId: piece.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      dragging: false,
+    };
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+
+    pointerDrag.x = event.clientX;
+    pointerDrag.y = event.clientY;
+
+    const distance = Math.hypot(
+      event.clientX - pointerDrag.startX,
+      event.clientY - pointerDrag.startY,
+    );
+
+    if (!pointerDrag.dragging && distance > 5) {
+      pointerDrag.dragging = true;
+      selectedPieceId = pointerDrag.pieceId;
+
+      const source = trayElement.querySelector(
+        `[data-piece-id="${pointerDrag.pieceId}"]`,
+      );
+
+      source?.classList.add("is-selected");
+      source?.setAttribute("aria-pressed", "true");
+      rotateButton.disabled = false;
+    }
+
+    if (!pointerDrag.dragging) return;
+
+    event.preventDefault();
+
+    const piece = getPiece(pointerDrag.pieceId);
+    updateGhost(piece, event.clientX, event.clientY);
+
+    hoveredIndex = boardCellAtPoint(event.clientX, event.clientY);
+    renderBoard();
+  });
+
+  document.addEventListener("pointerup", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+
+    const drag = pointerDrag;
+    pointerDrag = null;
+
+    if (!drag.dragging) return;
+
+    const targetIndex = boardCellAtPoint(event.clientX, event.clientY);
+    suppressClickUntil = Date.now() + 250;
+
+    clearGhost();
+    hoveredIndex = null;
+
+    if (targetIndex !== null) {
+      placePiece(getPiece(drag.pieceId), targetIndex);
+    } else {
+      setStatus("Lepaskan piece di atas papan 4×4 untuk menempatkannya.");
+      render();
+    }
+  });
+
+  document.addEventListener("pointercancel", (event) => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+
+    pointerDrag = null;
+    hoveredIndex = null;
+    clearGhost();
+    render();
+  });
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (Date.now() >= suppressClickUntil) return;
+
+      suppressClickUntil = 0;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
 
   boardElement.addEventListener("click", (event) => {
-    const cell = event.target.closest(".puzzle-cell");
+    const cell = event.target.closest("[data-cell-index]");
+    if (!cell || state !== "playing") return;
 
-    if (!cell || !isPlaying) return;
+    const index = Number(cell.dataset.cellIndex);
+    const pieceId = board[index];
 
-    const row = Number(cell.dataset.row);
-    const column = Number(cell.dataset.column);
-    const pieceId = board[row][column];
-
-    if (pieceId && !selectedPieceId) {
-      returnPieceToTray(pieceId);
-      return;
+    if (selectedPieceId !== null) {
+      placePiece(getPiece(selectedPieceId), index);
+    } else if (pieceId) {
+      pickUpPiece(pieceId);
     }
-
-    if (!selectedPieceId) {
-      statusElement.textContent =
-        "Pilih piece dari tray, atau klik piece di papan untuk mengambilnya.";
-      return;
-    }
-
-    tryPlacePiece(row, column);
   });
 
-  rotateButton.addEventListener("click", () => {
-    if (!isPlaying || !selectedPieceId) return;
+  boardElement.addEventListener("pointermove", (event) => {
+    if (pointerDrag?.dragging || selectedPieceId === null) return;
 
-    const piece = getPiece(selectedPieceId);
-    piece.cells = rotateCells(piece.cells);
+    const cell = event.target.closest("[data-cell-index]");
+    const nextIndex = cell ? Number(cell.dataset.cellIndex) : null;
 
-    renderTray();
-    statusElement.textContent = `${piece.name} diputar. Klik kotak kiri-atas tujuan di papan.`;
+    if (nextIndex === hoveredIndex) return;
+
+    hoveredIndex = nextIndex;
+    renderBoard();
+  });
+
+  boardElement.addEventListener("pointerleave", () => {
+    if (pointerDrag?.dragging || hoveredIndex === null) return;
+
+    hoveredIndex = null;
+    renderBoard();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() === "r" && selectedPieceId !== null) {
+      event.preventDefault();
+      rotateSelectedPiece();
+    }
+
+    if (event.key === "Escape" && pointerDrag?.dragging) {
+      pointerDrag = null;
+      hoveredIndex = null;
+      clearGhost();
+      render();
+    }
   });
 
   startButton.addEventListener("click", startGame);
-  resetButton.addEventListener("click", resetGame);
+  rotateButton.addEventListener("click", rotateSelectedPiece);
 
-  resetGame();
+  render();
 })();

@@ -1,112 +1,68 @@
-{% load static %}
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Puzzle Blok · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
-    <script src="{% static 'js/block_puzzle.js' %}" defer></script>
-  </head>
+{% extends "lost_found/base.html" %} {% load static %} {% block title %}Puzzle Blok 4×4 ·
+KOYA{% endblock %} {% block content %}
+<section class="page-heading puzzle-heading">
+  <div>
+    <p class="eyebrow">Tantangan susun blok</p>
+    <h1>Puzzle 4×4</h1>
+    <p class="muted">
+      Tempatkan kelima piece sampai papan terisi penuh sebelum waktunya habis.
+    </p>
+  </div>
+  <a class="back-link" href="{% url 'games:index' %}">← Kembali ke game</a>
+</section>
 
-  <body>
-    <header class="site-header">
-      <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark">C</span>
-        <span>CoolYa!</span>
-      </a>
-      <nav class="main-nav">
-        <a href="{% url 'games:index' %}">Semua game</a>
-      </nav>
-    </header>
-
-    <main class="page-wrap">
-      <a class="back-link" href="{% url 'games:index' %}">← Semua game</a>
-
-      <section class="puzzle-page">
-        <p class="eyebrow">GAME COOLYA! · PUZZLE BLOK</p>
-        <h1>Penuhi papan 4×4.</h1>
-        <p class="muted">
-          Letakkan semua lima piece sebelum waktu habis. Pilih piece, putar jika
-          perlu, lalu klik kotak kiri-atas tempat piece akan diletakkan.
+<section class="puzzle-layout" data-block-puzzle>
+  <div class="panel puzzle-panel">
+    <div class="puzzle-topline">
+      <div>
+        <p class="eyebrow">PAPAN PERMAINAN</p>
+        <p class="puzzle-status" data-puzzle-status aria-live="polite">
+          Tekan “Mulai” untuk bermain. Piece bisa diseret ke papan atau dipilih
+          lalu ditempatkan.
         </p>
+      </div>
+      <div class="puzzle-timer" aria-label="Sisa waktu">
+        <span data-timer>90</span><small>detik</small>
+      </div>
+    </div>
 
-        <div class="puzzle-stats">
-          <div class="puzzle-stat">
-            <span>Waktu</span>
-            <strong><span id="puzzle-time">90</span> dtk</strong>
-          </div>
-          <div class="puzzle-stat">
-            <span>Piece tersisa</span>
-            <strong id="pieces-left">5</strong>
-          </div>
-          <div class="puzzle-stat">
-            <span>Langkah</span>
-            <strong id="move-count">0</strong>
-          </div>
-        </div>
+    <div
+      class="puzzle-board"
+      data-puzzle-board
+      role="grid"
+      aria-label="Papan puzzle 4 kali 4"
+    ></div>
 
-        <div class="puzzle-layout">
-          <div class="puzzle-board-wrap">
-            <div
-              class="puzzle-board"
-              id="puzzle-board"
-              aria-label="Papan puzzle empat kali empat"
-            ></div>
-          </div>
+    <div class="puzzle-actions">
+      <button class="button button-primary" type="button" data-start-game>
+        Mulai
+      </button>
+      <button
+        class="button button-quiet"
+        type="button"
+        data-rotate-piece
+        disabled
+      >
+        Putar <kbd>R</kbd>
+      </button>
+    </div>
 
-          <aside class="puzzle-controls">
-            <h2>Piece</h2>
-            <div class="piece-tray" id="piece-tray"></div>
+    <p class="puzzle-help">
+      Seret piece ke papan. Bisa juga pilih piece lalu klik sel tujuan. Tekan
+      <kbd>R</kbd> untuk memutarnya.
+    </p>
+    <p class="puzzle-result" data-puzzle-result aria-live="polite"></p>
+  </div>
 
-            <button
-              class="button button-quiet"
-              id="rotate-piece"
-              type="button"
-              disabled
-            >
-              Putar piece
-            </button>
+  <aside class="panel puzzle-tray-panel">
+    <p class="eyebrow">LIMA PIECE</p>
+    <h2>Susun semuanya</h2>
+    <div class="piece-tray" data-piece-tray></div>
+    <p class="puzzle-tray-note">
+      Jika piece sudah di papan, klik piece itu untuk mengambilnya lagi.
+    </p>
+  </aside>
+</section>
 
-            <p
-              class="puzzle-status muted"
-              id="puzzle-status"
-              aria-live="polite"
-            >
-              Tekan Mulai untuk memulai timer.
-            </p>
-
-            <div class="puzzle-actions">
-              <button
-                class="button button-primary"
-                id="start-puzzle"
-                type="button"
-              >
-                Mulai 90 detik
-              </button>
-              <button
-                class="button button-quiet"
-                id="reset-puzzle"
-                type="button"
-              >
-                Ulangi
-              </button>
-            </div>
-          </aside>
-        </div>
-
-        <section class="score-result puzzle-result" id="puzzle-result" hidden>
-          <p class="eyebrow" id="result-title">Puzzle selesai</p>
-          <p>Sisa waktu: <strong id="result-time">0 detik</strong></p>
-          <p>Total langkah: <strong id="result-moves">0</strong></p>
-          <p>Percobaan tidak valid: <strong id="result-errors">0</strong></p>
-        </section>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <span>CoolYa!</span>
-      <span>Puzzle blok 4×4</span>
-    </footer>
-  </body>
-</html>
+<script src="{% static 'js/block_puzzle.js' %}" defer></script>
+{% endblock %}

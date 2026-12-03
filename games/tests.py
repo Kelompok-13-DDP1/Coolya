@@ -7,6 +7,15 @@ from django.urls import reverse
 from .models import TypingScore
 
 
+class BlockPuzzleTests(TestCase):
+    def test_puzzle_page_renders_game_board(self):
+        response = self.client.get(reverse("games:puzzle"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-block-puzzle')
+        self.assertContains(response, 'data-puzzle-board')
+
+
 class TypingScoreTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
