@@ -1,10 +1,13 @@
+
 import uuid
 
 from django.conf import settings
 from django.db import models
 
+
 def generate_invite_code():
     return uuid.uuid4().hex[:8].upper()
+
 
 class Team(models.Model):
     name = models.CharField(max_length=100)
@@ -57,6 +60,13 @@ class Task(models.Model):
         on_delete=models.CASCADE,
         related_name="tasks"
     )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_tasks"
+    )
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     deadline = models.DateTimeField(null=True, blank=True)
@@ -85,6 +95,10 @@ class TaskAssignment(models.Model):
             ("completed", "Selesai"),
         ],
         default="not_started"
+    )
+    progress = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="Progres pekerjaan dalam persen"
     )
 
     class Meta:

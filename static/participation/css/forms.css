@@ -1,0 +1,205 @@
+
+.form-page {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7f8f2;
+}
+
+.form-card {
+    width: 100%;
+    max-width: 520px;
+    box-sizing: border-box;
+    padding: 40px;
+    background: #ffffff;
+    border: 1px solid #e6e9e1;
+    border-radius: 24px;
+    box-shadow: 0 12px 35px rgba(29, 51, 46, 0.06);
+}
+
+.form-card * {
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 30px;
+    color: #78847e;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #52785d;
+}
+
+.form-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: #e8f0e6;
+    color: #668b70;
+    font-size: 25px;
+    margin-bottom: 22px;
+}
+
+.form-eyebrow {
+    color: #668b70;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.form-card h1 {
+    color: #1d332e;
+    font-size: 30px;
+    margin: 0 0 12px;
+}
+
+.form-description {
+    color: #78847e;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.form-fields p {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.form-fields label {
+    color: #354b43;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-fields input,
+.form-fields select,
+.form-fields textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dfe5dc;
+    border-radius: 11px;
+    background: #fbfcf9;
+    color: #1d332e;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-fields input:focus,
+.form-fields select:focus,
+.form-fields textarea:focus {
+    border-color: #82a88a;
+    box-shadow: 0 0 0 3px rgba(130, 168, 138, 0.15);
+}
+
+.form-submit {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 12px;
+    background: #668b70;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.form-submit:hover {
+    background: #52785d;
+    transform: translateY(-2px);
+}
+
+.form-note {
+    margin-top: 24px;
+    color: #929c94;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .form-card {
+        padding: 26px 22px;
+    }
+
+    .form-card h1 {
+        font-size: 25px;
+    }
+}
+
+
+
+/* Informasi kelompok */
+.team-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px 17px;
+    margin-bottom: 28px;
+    background: #f0f5ed;
+    border: 1px solid #e0e9dc;
+    border-radius: 13px;
+}
+
+.team-info-label {
+    color: #78847e;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.team-info strong {
+    color: #355c43;
+    font-size: 15px;
+}
+
+/* Halaman buat tugas */
+.task-form-card {
+    max-width: 600px;
+}
+
+.task-form-card .form-description {
+    margin-bottom: 24px;
+}
+
+/* Jarak antar input */
+.task-form-card .form-fields p {
+    margin-bottom: 20px;
+}
+
+/* Checkbox anggota */
+.task-form-card .form-fields input[type="checkbox"] {
+    width: auto;
+    accent-color: #668b70;
+    margin-right: 8px;
+}
+
+.task-form-card .form-fields label {
+    line-height: 1.6;
+}
+
+/* Area deskripsi */
+.task-form-card .form-fields textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* Input tanggal */
+.task-form-card .form-fields input[type="datetime-local"],
+.task-form-card .form-fields input[type="date"] {
+    min-height: 44px;
+}
