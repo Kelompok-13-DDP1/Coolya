@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import TypingScore
+from .models import BlockPuzzleScore, TypingScore
 
 
 class BlockPuzzleTests(TestCase):
@@ -14,6 +14,83 @@ class BlockPuzzleTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-block-puzzle')
         self.assertContains(response, 'data-puzzle-board')
+        self.assertContains(response, "Leaderboard puzzle blok")
+
+    def test_game_index_shows_puzzle_leaderboard(self):
+        response = self.client.get(reverse("games:index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Leaderboard puzzle blok")
+
+
+class BlockPuzzleScoreTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="pemain",
+            password="test-password",
+        )
+        self.score_url = reverse("games:submit_block_puzzle_score")
+
+    def post_score(self, completion_time_ms):
+        return self.client.post(
+            self.score_url,
+            data=json.dumps({"completion_time_ms": completion_time_ms}),
+            content_type="application/json",
+        )
+
+    def test_guest_cannot_save_puzzle_score(self):
+        response = self.post_score(24_500)
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(BlockPuzzleScore.objects.count(), 0)
+
+    def test_only_fastest_completion_is_kept_for_each_user(self):
+        self.client.force_login(self.user)
+
+        first_response = self.post_score(24_500)
+        slower_response = self.post_score(30_000)
+        faster_response = self.post_score(20_000)
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertTrue(first_response.json()["updated"])
+        self.assertEqual(slower_response.status_code, 200)
+        self.assertFalse(slower_response.json()["updated"])
+        self.assertEqual(faster_response.status_code, 200)
+        self.assertTrue(faster_response.json()["updated"])
+
+        score = BlockPuzzleScore.objects.get(user=self.user)
+        self.assertEqual(score.completion_time_ms, 20_000)
+
+    def test_invalid_completion_time_is_rejected(self):
+        self.client.force_login(self.user)
+
+        response = self.post_score(90_001)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(BlockPuzzleScore.objects.count(), 0)
+
+    def test_puzzle_leaderboard_orders_fastest_time_first(self):
+        other_user = get_user_model().objects.create_user(
+            username="juara",
+            password="test-password",
+        )
+        BlockPuzzleScore.objects.create(
+            user=self.user,
+            completion_time_ms=25_000,
+        )
+        BlockPuzzleScore.objects.create(
+            user=other_user,
+            completion_time_ms=12_000,
+        )
+
+        response = self.client.get(reverse("games:puzzle"))
+
+        self.assertEqual(response.status_code, 200)
+        leaderboard = list(response.context["puzzle_leaderboard"])
+        self.assertEqual(
+            [entry.user.username for entry in leaderboard],
+            ["juara", "pemain"],
+        )
 
 
 class TypingScoreTests(TestCase):

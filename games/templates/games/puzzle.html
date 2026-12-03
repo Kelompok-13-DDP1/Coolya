@@ -11,7 +11,15 @@ KOYA{% endblock %} {% block content %}
   <a class="back-link" href="{% url 'games:index' %}">← Kembali ke game</a>
 </section>
 
-<section class="puzzle-layout" data-block-puzzle>
+<section
+  class="puzzle-layout"
+  data-block-puzzle
+  data-score-url="{% url 'games:submit_block_puzzle_score' %}"
+  data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+>
+  {% if user.is_authenticated %}
+  <form id="puzzle-csrf-form" hidden>{% csrf_token %}</form>
+  {% endif %}
   <div class="panel puzzle-panel">
     <div class="puzzle-topline">
       <div>
@@ -52,6 +60,7 @@ KOYA{% endblock %} {% block content %}
       <kbd>R</kbd> untuk memutarnya.
     </p>
     <p class="puzzle-result" data-puzzle-result aria-live="polite"></p>
+    <p class="typing-status" data-score-status aria-live="polite"></p>
   </div>
 
   <aside class="panel puzzle-tray-panel">
@@ -63,6 +72,8 @@ KOYA{% endblock %} {% block content %}
     </p>
   </aside>
 </section>
+
+{% include "games/_puzzle_leaderboard.html" %}
 
 <script src="{% static 'js/block_puzzle.js' %}" defer></script>
 {% endblock %}

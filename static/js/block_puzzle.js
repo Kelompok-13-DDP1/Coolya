@@ -9,8 +9,15 @@
   const statusElement = root.querySelector("[data-puzzle-status]");
   const timerElement = root.querySelector("[data-timer]");
   const resultElement = root.querySelector("[data-puzzle-result]");
+  const scoreStatusElement = root.querySelector("[data-score-status]");
   const startButton = root.querySelector("[data-start-game]");
   const rotateButton = root.querySelector("[data-rotate-piece]");
+  const leaderboardList = document.getElementById(
+    "block-puzzle-leaderboard-list",
+  );
+  const leaderboardEmpty = document.getElementById(
+    "block-puzzle-leaderboard-empty",
+  );
 
   const originalPieces = [
     {
@@ -71,6 +78,7 @@
   let state = "idle";
   let selectedPieceId = null;
   let remaining = ROUND_SECONDS;
+  let startedAt = null;
   let timerId = null;
   let pointerDrag = null;
   let hoveredIndex = null;
@@ -287,8 +295,10 @@
     selectedPieceId = null;
     hoveredIndex = null;
     remaining = ROUND_SECONDS;
+    startedAt = performance.now();
     state = "playing";
     resultElement.textContent = "";
+    scoreStatusElement.textContent = "";
 
     setStatus(
       "Seret piece ke papan, atau pilih piece lalu klik sel tempat piece dimulai.",
@@ -311,17 +321,92 @@
   function finishGame(won) {
     window.clearInterval(timerId);
 
+    const completionTimeMs = won
+      ? Math.round(performance.now() - startedAt)
+      : null;
     state = won ? "won" : "lost";
     selectedPieceId = null;
     hoveredIndex = null;
 
     resultElement.textContent = won
-      ? `Berhasil! Kamu menyelesaikan puzzle dengan ${remaining} detik tersisa.`
+      ? `Berhasil! Puzzle selesai dalam ${(completionTimeMs / 1000).toFixed(1)} detik.`
       : "Waktunya habis. Tekan “Main lagi” untuk mencoba kembali.";
 
     setStatus(won ? "Papan terisi penuh. Keren!" : "Permainan selesai.");
     clearGhost();
     render();
+
+    if (won) {
+      if (root.dataset.authenticated === "true") {
+        submitScore(completionTimeMs);
+      } else {
+        scoreStatusElement.textContent =
+          "Masuk untuk menyimpan waktu tercepat ke leaderboard.";
+      }
+    }
+  }
+
+  function renderLeaderboard(entries) {
+    leaderboardList.replaceChildren();
+
+    entries.forEach((entry, index) => {
+      const item = document.createElement("li");
+      const rank = document.createElement("span");
+      const name = document.createElement("span");
+      const time = document.createElement("span");
+
+      rank.className = "rank";
+      rank.textContent = String(index + 1);
+      name.className = "typing-ranking-name";
+      name.textContent = entry.username;
+      time.className = "typing-ranking-score";
+      time.textContent = `${(entry.completion_time_ms / 1000).toFixed(1)} dtk`;
+
+      item.append(rank, name, time);
+      leaderboardList.appendChild(item);
+    });
+
+    leaderboardEmpty.hidden = entries.length > 0;
+  }
+
+  async function submitScore(completionTimeMs) {
+    const csrfInput = document.querySelector(
+      "#puzzle-csrf-form [name=csrfmiddlewaretoken]",
+    );
+    if (!csrfInput) {
+      scoreStatusElement.textContent =
+        "Token keamanan tidak ditemukan. Muat ulang halaman sebelum mencoba lagi.";
+      return;
+    }
+
+    scoreStatusElement.textContent = "Menyimpan waktu tercepat...";
+
+    try {
+      const response = await fetch(root.dataset.scoreUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfInput.value,
+        },
+        body: JSON.stringify({ completion_time_ms: completionTimeMs }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Rekor tidak dapat disimpan.");
+      }
+      if (!Array.isArray(data.leaderboard)) {
+        throw new Error("Respons leaderboard tidak valid.");
+      }
+
+      renderLeaderboard(data.leaderboard);
+      scoreStatusElement.textContent = data.updated
+        ? `Rekor diperbarui: ${(data.completion_time_ms / 1000).toFixed(1)} detik.`
+        : `Rekor terbaikmu tetap ${(data.completion_time_ms / 1000).toFixed(1)} detik.`;
+    } catch (error) {
+      console.error("Gagal menyimpan skor puzzle blok.", error);
+      scoreStatusElement.textContent =
+        "Rekor gagal disimpan. Periksa koneksi lalu coba lagi.";
+    }
   }
 
   function placePiece(piece, anchorIndex) {

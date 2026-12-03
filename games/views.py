@@ -5,10 +5,11 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import TypingScore
+from .models import BlockPuzzleScore, TypingScore
 
 
 LEADERBOARD_LIMIT = 10
+BLOCK_PUZZLE_DURATION_MS = 90_000
 
 
 def _leaderboard():
@@ -30,11 +31,31 @@ def _leaderboard_data():
     ]
 
 
+def _puzzle_leaderboard():
+    return BlockPuzzleScore.objects.select_related("user").order_by(
+        "completion_time_ms",
+        "user__username",
+    )[:LEADERBOARD_LIMIT]
+
+
+def _puzzle_leaderboard_data():
+    return [
+        {
+            "username": entry.user.username,
+            "completion_time_ms": entry.completion_time_ms,
+        }
+        for entry in _puzzle_leaderboard()
+    ]
+
+
 def index(request):
     return render(
         request,
         "games/index.html",
-        {"leaderboard": _leaderboard()},
+        {
+            "leaderboard": _leaderboard(),
+            "puzzle_leaderboard": _puzzle_leaderboard(),
+        },
     )
 
 
@@ -121,4 +142,59 @@ def submit_typing_score(request):
     )
 
 def block_puzzle(request):
-    return render(request, "games/puzzle.html")
+    return render(
+        request,
+        "games/puzzle.html",
+        {"puzzle_leaderboard": _puzzle_leaderboard()},
+    )
+
+
+@require_POST
+def submit_block_puzzle_score(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"error": "Login diperlukan untuk menyimpan rekor."},
+            status=401,
+        )
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Data waktu tidak valid."}, status=400)
+
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "Data waktu tidak valid."}, status=400)
+
+    completion_time_ms = payload.get("completion_time_ms")
+    if (
+        type(completion_time_ms) is not int
+        or not 0 <= completion_time_ms <= BLOCK_PUZZLE_DURATION_MS
+    ):
+        return JsonResponse({"error": "Waktu penyelesaian tidak valid."}, status=400)
+
+    entry, created = BlockPuzzleScore.objects.get_or_create(
+        user=request.user,
+        defaults={"completion_time_ms": completion_time_ms},
+    )
+
+    updated = created
+    if not created:
+        updated = (
+            BlockPuzzleScore.objects.filter(
+                pk=entry.pk,
+                completion_time_ms__gt=completion_time_ms,
+            ).update(
+                completion_time_ms=completion_time_ms,
+                updated_at=timezone.now(),
+            )
+            > 0
+        )
+        entry.refresh_from_db()
+
+    return JsonResponse(
+        {
+            "updated": updated,
+            "completion_time_ms": entry.completion_time_ms,
+            "leaderboard": _puzzle_leaderboard_data(),
+        }
+    )
