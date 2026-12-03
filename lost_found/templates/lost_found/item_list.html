@@ -60,8 +60,12 @@
           <span class="pill {% if item.kind == 'lost' %}pill-peach{% else %}pill-green{% endif %}">
             {{ item.get_kind_display }}
           </span>
-          {% if item.is_resolved %}
+          {% if item.status == 'resolved' %}
           <span class="pill pill-lilac">Selesai</span>
+          {% elif item.status == 'handover' %}
+          <span class="pill pill-lilac">Diserahkan</span>
+          {% elif item.status == 'disputed' %}
+          <span class="pill pill-peach">Disengketakan</span>
           {% else %}
           <span class="small muted">{{ item.event_date|date:"d M Y" }}</span>
           {% endif %}
