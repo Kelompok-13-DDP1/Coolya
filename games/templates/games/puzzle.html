@@ -5,7 +5,7 @@ KOYA{% endblock %} {% block content %}
     <p class="eyebrow">Tantangan susun blok</p>
     <h1>Puzzle 4×4</h1>
     <p class="muted">
-      Tempatkan kelima piece sampai papan terisi penuh sebelum waktunya habis.
+      Susun bentuk tile acak sampai papan terisi penuh sebelum waktunya habis.
     </p>
   </div>
   <a class="back-link" href="{% url 'games:index' %}">← Kembali ke game</a>
@@ -64,7 +64,7 @@ KOYA{% endblock %} {% block content %}
   </div>
 
   <aside class="panel puzzle-tray-panel">
-    <p class="eyebrow">LIMA PIECE</p>
+    <p class="eyebrow">BENTUK ACAK</p>
     <h2>Susun semuanya</h2>
     <div class="piece-tray" data-piece-tray></div>
     <p class="puzzle-tray-note">
@@ -75,5 +75,5 @@ KOYA{% endblock %} {% block content %}
 
 {% include "games/_puzzle_leaderboard.html" %}
 
-<script src="{% static 'js/block_puzzle.js' %}" defer></script>
+<script src="{% static 'js/block_puzzle.js' %}?v=2" defer></script>
 {% endblock %}

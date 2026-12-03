@@ -19,61 +19,105 @@
     "block-puzzle-leaderboard-empty",
   );
 
-  const originalPieces = [
-    {
-      id: "line-a",
-      name: "Garis A",
-      color: "#8bc8a8",
-      cells: [
-        [0, 0],
-        [0, 1],
-        [0, 2],
-        [0, 3],
-      ],
-    },
-    {
-      id: "line-b",
-      name: "Garis B",
-      color: "#a7c8e8",
-      cells: [
-        [0, 0],
-        [0, 1],
-        [0, 2],
-        [0, 3],
-      ],
-    },
-    {
-      id: "corner-a",
-      name: "Sudut A",
-      color: "#e7b78e",
-      cells: [
-        [0, 0],
-        [0, 1],
-        [1, 0],
-      ],
-    },
-    {
-      id: "corner-b",
-      name: "Sudut B",
-      color: "#c0a7df",
-      cells: [
-        [0, 1],
-        [1, 0],
-        [1, 1],
-      ],
-    },
+  const shapeCatalog = [
     {
       id: "domino",
       name: "Dobel",
-      color: "#e7cf73",
-      cells: [
-        [0, 0],
-        [0, 1],
-      ],
+      cells: [[0, 0], [0, 1]],
+    },
+    {
+      id: "tri-line",
+      name: "Garis mini",
+      cells: [[0, 0], [0, 1], [0, 2]],
+    },
+    {
+      id: "tri-corner",
+      name: "Sudut mini",
+      cells: [[0, 0], [0, 1], [1, 0]],
+    },
+    {
+      id: "tetra-line",
+      name: "Garis",
+      cells: [[0, 0], [0, 1], [0, 2], [0, 3]],
+    },
+    {
+      id: "tetra-square",
+      name: "Kotak",
+      cells: [[0, 0], [0, 1], [1, 0], [1, 1]],
+    },
+    {
+      id: "tetra-t",
+      name: "T",
+      cells: [[0, 0], [0, 1], [0, 2], [1, 1]],
+    },
+    {
+      id: "tetra-l",
+      name: "L",
+      cells: [[0, 0], [1, 0], [2, 0], [2, 1]],
+    },
+    {
+      id: "tetra-z",
+      name: "Zigzag",
+      cells: [[0, 1], [0, 2], [1, 0], [1, 1]],
+    },
+    {
+      id: "penta-line",
+      name: "Garis panjang",
+      cells: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]],
+    },
+    {
+      id: "penta-l",
+      name: "L panjang",
+      cells: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1]],
+    },
+    {
+      id: "penta-t",
+      name: "T besar",
+      cells: [[0, 0], [0, 1], [0, 2], [1, 1], [2, 1]],
+    },
+    {
+      id: "penta-u",
+      name: "U",
+      cells: [[0, 0], [0, 2], [1, 0], [1, 1], [1, 2]],
+    },
+    {
+      id: "penta-p",
+      name: "P",
+      cells: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]],
+    },
+    {
+      id: "penta-v",
+      name: "V",
+      cells: [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]],
+    },
+    {
+      id: "penta-w",
+      name: "Tangga",
+      cells: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]],
     },
   ];
 
+  const tileColors = [
+    "#8bc8a8",
+    "#a7c8e8",
+    "#e7b78e",
+    "#c0a7df",
+    "#e7cf73",
+    "#e99c9c",
+    "#91c6c2",
+    "#b5cc7e",
+    "#e4a4ca",
+    "#d0a878",
+    "#8ca4de",
+    "#dbb1a3",
+    "#91b6a2",
+    "#b2a1cf",
+    "#ddbb73",
+    "#87bdd3",
+  ];
+
   let pieces = makePieces();
+  let previousPieceSetSignature = getPieceSetSignature(pieces);
   let board = Array(SIZE * SIZE).fill(null);
   let state = "idle";
   let selectedPieceId = null;
@@ -85,23 +129,177 @@
   let suppressClickUntil = 0;
   let dragGhost = null;
 
-  function makePieces() {
-    return originalPieces.map((piece) => ({
-      ...piece,
-      cells: piece.cells.map(([row, col]) => [row, col]),
-      placedCells: [],
-    }));
-  }
-
   function normalized(cells) {
     const minRow = Math.min(...cells.map(([row]) => row));
     const minCol = Math.min(...cells.map(([, col]) => col));
 
-    return cells.map(([row, col]) => [row - minRow, col - minCol]);
+    return cells
+      .map(([row, col]) => [row - minRow, col - minCol])
+      .sort(([rowA, colA], [rowB, colB]) => rowA - rowB || colA - colB);
   }
 
   function rotateCells(cells) {
     return normalized(cells.map(([row, col]) => [col, -row]));
+  }
+
+  function shuffle(items) {
+    const shuffled = [...items];
+
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [
+        shuffled[swapIndex],
+        shuffled[index],
+      ];
+    }
+
+    return shuffled;
+  }
+
+  function getPieceOrientations() {
+    return shapeCatalog.flatMap((shape) => {
+      let cells = shape.cells;
+      const seen = new Set();
+      const orientations = [];
+
+      for (let turn = 0; turn < 4; turn += 1) {
+        cells = normalized(cells);
+        const key = cells.map(([row, col]) => `${row},${col}`).join(";");
+
+        if (!seen.has(key)) {
+          seen.add(key);
+          orientations.push({
+            shapeId: shape.id,
+            name: shape.name,
+            cells,
+          });
+        }
+
+        cells = rotateCells(cells);
+      }
+
+      return orientations;
+    });
+  }
+
+  function getPieceSetSignature(items) {
+    return items
+      .map((piece) => {
+        const cells = normalized(piece.cells)
+          .map(([row, col]) => `${row},${col}`)
+          .join(";");
+        return `${piece.shapeId}:${cells}`;
+      })
+      .sort()
+      .join("|");
+  }
+
+  function makePieces(previousSignature = null) {
+    const orientations = getPieceOrientations();
+    const placements = [];
+    const fullBoardMask = (1 << (SIZE * SIZE)) - 1;
+
+    function findTiling(occupiedMask) {
+      if (occupiedMask === fullBoardMask) {
+        const distinctShapes = new Set(
+          placements.map((piece) => piece.shapeId),
+        );
+        const signature = getPieceSetSignature(placements);
+
+        if (
+          distinctShapes.size >= 3 &&
+          signature !== previousSignature
+        ) {
+          return placements.map((piece) => ({ ...piece }));
+        }
+
+        return null;
+      }
+
+      let firstEmptyIndex = 0;
+      while (occupiedMask & (1 << firstEmptyIndex)) {
+        firstEmptyIndex += 1;
+      }
+
+      const firstEmptyRow = Math.floor(firstEmptyIndex / SIZE);
+      const firstEmptyCol = firstEmptyIndex % SIZE;
+      const candidates = [];
+
+      orientations.forEach((orientation) => {
+        orientation.cells.forEach(([shapeRow, shapeCol]) => {
+          const anchorRow = firstEmptyRow - shapeRow;
+          const anchorCol = firstEmptyCol - shapeCol;
+          let placementMask = 0;
+          let valid = true;
+
+          orientation.cells.forEach(([row, col]) => {
+            const targetRow = anchorRow + row;
+            const targetCol = anchorCol + col;
+
+            if (
+              targetRow < 0 ||
+              targetRow >= SIZE ||
+              targetCol < 0 ||
+              targetCol >= SIZE
+            ) {
+              valid = false;
+              return;
+            }
+
+            const bit = 1 << (targetRow * SIZE + targetCol);
+            if ((occupiedMask | placementMask) & bit) {
+              valid = false;
+              return;
+            }
+
+            placementMask |= bit;
+          });
+
+          if (valid) {
+            candidates.push({
+              shapeId: orientation.shapeId,
+              name: orientation.name,
+              cells: orientation.cells,
+              anchorRow,
+              anchorCol,
+              mask: placementMask,
+            });
+          }
+        });
+      });
+
+      for (const candidate of shuffle(candidates)) {
+        placements.push(candidate);
+        const tiling = findTiling(occupiedMask | candidate.mask);
+
+        if (tiling) return tiling;
+        placements.pop();
+      }
+
+      return null;
+    }
+
+    const tiling = findTiling(0);
+    if (!tiling) {
+      throw new Error("Tidak dapat membuat susunan tile puzzle 4×4.");
+    }
+
+    const colors = shuffle(tileColors);
+    const shapeCounts = new Map();
+
+    return tiling.map((piece, index) => {
+      const shapeNumber = (shapeCounts.get(piece.shapeId) || 0) + 1;
+      shapeCounts.set(piece.shapeId, shapeNumber);
+
+      return {
+        id: `tile-${index}`,
+        shapeId: piece.shapeId,
+        name: shapeNumber === 1 ? piece.name : `${piece.name} ${shapeNumber}`,
+        color: colors[index],
+        cells: piece.cells.map(([row, col]) => [row, col]),
+        placedCells: [],
+      };
+    });
   }
 
   function getPiece(id) {
@@ -290,7 +488,8 @@
   function startGame() {
     window.clearInterval(timerId);
 
-    pieces = makePieces();
+    pieces = makePieces(previousPieceSetSignature);
+    previousPieceSetSignature = getPieceSetSignature(pieces);
     board = Array(SIZE * SIZE).fill(null);
     selectedPieceId = null;
     hoveredIndex = null;
