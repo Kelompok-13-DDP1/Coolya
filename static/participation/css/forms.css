@@ -203,3 +203,29 @@
 .task-form-card .form-fields input[type="date"] {
     min-height: 44px;
 }
+
+
+
+/* Halaman Buat Kelompok */
+.team-create-card {
+    max-width: 560px;
+}
+
+.team-create-card .form-description {
+    margin-bottom: 30px;
+}
+
+.team-create-card .form-fields p {
+    margin-bottom: 22px;
+}
+
+.team-create-card .form-fields textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.team-create-card .form-fields input,
+.team-create-card .form-fields select,
+.team-create-card .form-fields textarea {
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
