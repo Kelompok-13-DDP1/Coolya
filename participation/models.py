@@ -1,10 +1,13 @@
+
 import uuid
 
 from django.conf import settings
 from django.db import models
 
+
 def generate_invite_code():
     return uuid.uuid4().hex[:8].upper()
+
 
 class Team(models.Model):
     name = models.CharField(max_length=100)
@@ -92,6 +95,10 @@ class TaskAssignment(models.Model):
             ("completed", "Selesai"),
         ],
         default="not_started"
+    )
+    progress = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="Progres pekerjaan dalam persen"
     )
 
     class Meta:

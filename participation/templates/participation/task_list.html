@@ -1,63 +1,288 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Tugas · MATIL Tracker</title>
+    <title>KerKool · CoolYa!</title>
+
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static 'participation/css/matil.css' %}">
+
 </head>
+
 <body>
-    <h1>Daftar Tugas</h1>
-    <h2>{{ team.name }}</h2>
-    <p>{{ team.course_name }}</p>
 
-    <a href="{% url 'participation:create_task' team.id %}">
-        + Buat Tugas Baru
+<header class="site-header">
+    <a class="brand" href="/">
+        <span class="brand-mark">C</span>
+        <span>CoolYa!</span>
     </a>
 
-    <hr>
+    <nav class="main-nav">
+        <a href="/">Beranda</a>
+        <a href="{% url 'participation:dashboard' %}">Kelompok</a>
+    </nav>
 
-    {% for task in tasks %}
-        <div style="padding: 16px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 10px;">
-            <h3>{{ task.title }}</h3>
+    <div class="account-nav">
+        <span class="account-name">{{ request.user.username }}</span>
+    </div>
+</header>
 
-            <p>{{ task.description|default:"Tidak ada deskripsi." }}</p>
+<main class="page-wrap">
 
-            <p>
-                <strong>Deadline:</strong>
-                {% if task.deadline %}
-                    {{ task.deadline|date:"d M Y, H:i" }}
-                {% else %}
-                    Belum ditentukan
-                {% endif %}
-            </p>
+    <section class="tracker-heading">
+        <p class="eyebrow">COOLYA! · COLLABORATION SPACE</p>
 
-            <p>
-                <strong>Dibuat oleh:</strong>
-                {% if task.created_by %}
-                    {{ task.created_by.username }}
-                {% else %}
-                    Tidak diketahui
-                {% endif %}
-            </p>
+        <h1><span>KerKool</span></h1>
 
-            <h4>Anggota yang bertanggung jawab:</h4>
+        <p class="tracker-intro">
+            Pantau perkembangan tugas, lihat kontribusi anggota,
+            dan selesaikan proyek bersama-sama.
+        </p>
+    </section>
 
-            {% for assignment in task.assignments.all %}
-                <p>
-                    {{ assignment.user.username }}
-                    — {{ assignment.get_status_display }}
-                </p>
-            {% empty %}
-                <p>Belum ada anggota yang ditugaskan.</p>
-            {% endfor %}
+    <section class="section-heading">
+        <div>
+            <p class="eyebrow">RUANG KERJA TIM</p>
+            <h2>{{ team.name }}</h2>
+            <p class="muted">{{ team.course_name }}</p>
         </div>
-    {% empty %}
-        <p>Belum ada tugas di kelompok ini.</p>
-    {% endfor %}
 
-    <a href="{% url 'participation:dashboard' %}">
-        Kembali ke Dashboard
-    </a>
+        <a class="button button-primary"
+           href="{% url 'participation:create_task' team.id %}">
+            + Buat Tugas
+        </a>
+    </section>
+
+    <section class="tracker-summary">
+
+        <div class="summary-card">
+            <span class="summary-label">Total Tugas</span>
+            <strong class="summary-number">{{ tasks|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span class="summary-label">Anggota Kelompok</span>
+            <strong class="summary-number">{{ team.memberships.count }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span class="summary-label">Tugas Selesai</span>
+            <strong class="summary-number">
+                {% with completed_count=0 %}
+                    {% for task in tasks %}
+                        {% for assignment in task.assignments.all %}
+                            {% if assignment.status == "completed" %}
+                                {% with completed_count=completed_count|add:1 %}
+                                    {{ completed_count }}
+                                {% endwith %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                {% endwith %}
+            </strong>
+        </div>
+
+    </section>
+
+    <section>
+
+        <div class="task-section-heading">
+            <div>
+                <p class="eyebrow">TASK MANAGEMENT</p>
+                <h2>Daftar Tugas</h2>
+            </div>
+
+            <span class="muted small">
+                {{ tasks|length }} tugas terdaftar
+            </span>
+        </div>
+
+        {% for task in tasks %}
+
+            <article class="task-card">
+
+                <div class="task-top">
+                    <div>
+                        <span class="task-number">
+                            TASK {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+                        <h3 class="task-title">{{ task.title }}</h3>
+
+                        <p class="task-description">
+                            {{ task.description|default:"Tidak ada deskripsi tugas." }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="task-meta">
+                    <span>
+                        ◷ Deadline:
+                        {% if task.deadline %}
+                            {{ task.deadline|date:"d M Y, H:i" }}
+                        {% else %}
+                            Belum ditentukan
+                        {% endif %}
+                    </span>
+
+                    <span>
+                        ✦ Dibuat oleh:
+                        {% if task.created_by %}
+                            {{ task.created_by.username }}
+                        {% else %}
+                            Tidak diketahui
+                        {% endif %}
+                    </span>
+                </div>
+
+                <h4 class="member-heading">
+                    Anggota yang bertanggung jawab
+                </h4>
+
+                {% for assignment in task.assignments.all %}
+
+                    <div class="member-card">
+
+                        <div class="member-top">
+
+                            <div class="member-name">
+                                <span class="avatar">
+                                    {{ assignment.user.username|first|upper }}
+                                </span>
+
+                                {{ assignment.user.username }}
+                            </div>
+
+                            <span class="status-badge status-{{ assignment.status }}">
+                                {{ assignment.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <div class="progress-info">
+                            <span>Progress pekerjaan</span>
+                            <strong>{{ assignment.progress }}%</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {{ assignment.progress }}%;">
+                            </div>
+                        </div>
+
+                        {% if assignment.user == request.user %}
+
+                            <form class="progress-form"
+                                  method="POST"
+                                  action="{% url 'participation:update_task_progress' assignment.id %}">
+
+                                {% csrf_token %}
+
+                                <label for="progress-{{ assignment.id }}">
+                                    Perbarui progres (0–100%)
+                                </label>
+
+                                <input
+                                    id="progress-{{ assignment.id }}"
+                                    type="number"
+                                    name="progress"
+                                    min="0"
+                                    max="100"
+                                    value="{{ assignment.progress }}"
+                                    required
+                                >
+
+                                <label for="note-{{ assignment.id }}">
+                                    Catatan perkembangan
+                                </label>
+
+                                <textarea
+                                    id="note-{{ assignment.id }}"
+                                    name="note"
+                                    rows="2"
+                                    placeholder="Ceritakan perkembangan pekerjaanmu..."
+                                ></textarea>
+
+                                <button type="submit" class="button button-primary button-small">
+                                    Simpan Progress ↗
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                        {% if assignment.progress_history.all %}
+                            <details class="history-box">
+                                <summary>Lihat riwayat perkembangan</summary>
+
+                                {% for history in assignment.progress_history.all %}
+                                    <div class="history-item">
+                                        <strong>{{ history.progress }}%</strong>
+                                        {% if history.note %}
+                                            — {{ history.note }}
+                                        {% endif %}
+                                        <br>
+                                        {{ history.created_at|date:"d M Y, H:i" }}
+                                    </div>
+                                {% empty %}
+                                    <p class="small muted">
+                                        Belum ada riwayat progres.
+                                    </p>
+                                {% endfor %}
+                            </details>
+                        {% endif %}
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="muted">
+                        Belum ada anggota yang ditugaskan.
+                    </p>
+
+                {% endfor %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-tasks">
+                <p class="eyebrow">BELUM ADA TUGAS</p>
+                <h3>Ruang kerja masih kosong.</h3>
+                <p class="muted">
+                    Mulai kolaborasi dengan membuat tugas pertama kelompokmu.
+                </p>
+
+                <a class="button button-primary"
+                   href="{% url 'participation:create_task' team.id %}">
+                    + Buat Tugas Pertama
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <div class="tracker-footer">
+        <a class="button button-quiet button-small"
+           href="{% url 'participation:dashboard' %}">
+            ← Kembali ke Dashboard
+        </a>
+
+        <span class="muted small">
+            CoolYa! · Progress you can see.
+        </span>
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <span>CoolYa!</span>
+    <span>KerKool · Kerja & Kelompok.</span>
+</footer>
+
 </body>
 </html>

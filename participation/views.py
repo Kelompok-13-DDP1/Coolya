@@ -1,10 +1,24 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
-from .models import Team, TeamMembership, Task, TaskAssignment
-from .forms import TeamForm, AddMemberForm, JoinTeamForm, TaskForm
+from .models import (
+    Team,
+    TeamMembership,
+    Task,
+    TaskAssignment,
+    ProgressHistory
+)
+
+from .forms import (
+    TeamForm,
+    AddMemberForm,
+    JoinTeamForm,
+    TaskForm
+)
+
 
 @login_required
 def dashboard(request):
@@ -111,6 +125,7 @@ def join_team(request):
         {"form": form}
     )
 
+
 @login_required
 def create_task(request, team_id):
     team = get_object_or_404(Team, id=team_id)
@@ -149,6 +164,7 @@ def create_task(request, team_id):
         }
     )
 
+
 @login_required
 def task_list(request, team_id):
     team = get_object_or_404(Team, id=team_id)
@@ -157,7 +173,9 @@ def task_list(request, team_id):
     if not team.memberships.filter(user=request.user).exists():
         raise PermissionDenied
 
-    tasks = Task.objects.filter(team=team).order_by("-created_at")
+    tasks = Task.objects.filter(
+        team=team
+    ).order_by("-created_at")
 
     return render(
         request,
@@ -166,4 +184,63 @@ def task_list(request, team_id):
             "team": team,
             "tasks": tasks
         }
+    )
+
+
+@login_required
+def update_task_status(request, assignment_id):
+    assignment = get_object_or_404(
+        TaskAssignment,
+        id=assignment_id,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+
+        allowed_statuses = dict(
+            TaskAssignment._meta.get_field("status").choices
+        )
+
+        if new_status in allowed_statuses:
+            assignment.status = new_status
+            assignment.save(update_fields=["status"])
+
+    return redirect(
+        "participation:task_list",
+        team_id=assignment.task.team_id
+    )
+
+
+@login_required
+def update_task_progress(request, assignment_id):
+    assignment = get_object_or_404(
+        TaskAssignment,
+        id=assignment_id,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        try:
+            new_progress = int(
+                request.POST.get("progress", -1)
+            )
+        except (TypeError, ValueError):
+            new_progress = -1
+
+        note = request.POST.get("note", "").strip()
+
+        if 0 <= new_progress <= 100:
+            assignment.progress = new_progress
+            assignment.save(update_fields=["progress"])
+
+            ProgressHistory.objects.create(
+                assignment=assignment,
+                progress=new_progress,
+                note=note
+            )
+
+    return redirect(
+        "participation:task_list",
+        team_id=assignment.task.team_id
     )

@@ -5,121 +5,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MATIL Tracker · CoolYa!</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
-</head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="/">
-            <span class="brand-mark">C</span>
-            <span>CoolYa!</span>
-        </a>
-        <nav class="main-nav">
-            <a href="/">Beranda</a>
-        </nav>
-    </header>
+    <title>KerKool · CoolYa!</title>
 
-    <main class="page-wrap">
-        <section class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow">COOLYA! · COLLABORATION</p>
-                <h1>MATIL <span>Tracker.</span></h1>
-                <p class="hero-text">
-                    Pantau proses, catat kontribusi, dan tumbuh bersama
-                    dalam setiap proyek kelompok.
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static 'participation/css/dashboard.css' %}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <a class="brand" href="/">
+        <span class="brand-mark">C</span>
+        <span>CoolYa!</span>
+    </a>
+
+    <nav class="main-nav">
+        <a href="/">Beranda</a>
+        <a href="{% url 'participation:dashboard' %}">Kelompok</a>
+    </nav>
+</header>
+
+<main class="dashboard-page">
+
+    <section class="dashboard-hero">
+        <div class="hero-content">
+            <p class="dashboard-eyebrow">COOLYA! · COLLABORATION SPACE</p>
+
+            <h1>
+                KerKool <span></span>
+            </h1>
+
+            <p class="dashboard-intro">
+                Pantau proses, catat kontribusi, dan tumbuh bersama
+                dalam setiap proyek kelompok.
+            </p>
+
+            <div class="hero-decoration">✳</div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="section-title">
+            <div>
+                <p class="dashboard-eyebrow">RUANG KERJA</p>
+                <h2>Perjalanan timmu dimulai di sini.</h2>
+                <p class="section-description">
+                    Buat kelompok baru atau bergabung dengan kelompok yang sudah ada.
                 </p>
             </div>
-        </section>
+        </div>
 
-        <section class="section-heading">
-            <div>
-                <p class="eyebrow">RUANG KERJA</p>
-                <h2>Perjalanan timmu dimulai di sini.</h2>
-            </div>
-        </section>
-
-        <section style="margin: 24px 0;">
-            <a href="{% url 'participation:create_team' %}"
-               style="display: inline-block; background: #7771c9; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none;">
+        <div class="dashboard-actions">
+            <a class="dashboard-button button-create"
+               href="{% url 'participation:create_team' %}">
                 + Buat Kelompok Baru
             </a>
 
-            <a href="{% url 'participation:join_team' %}">
+            <a class="dashboard-button button-join"
+               href="{% url 'participation:join_team' %}">
                 + Gabung Kelompok
             </a>
-        </section>
+        </div>
 
-        <section style="margin: 24px 0;">
-            <h2>Kelompok Saya</h2>
+    </section>
+
+    <section class="dashboard-section teams-section">
+
+        <div class="section-title">
+            <div>
+                <p class="dashboard-eyebrow">YOUR WORKSPACE</p>
+                <h2>Kelompok Saya</h2>
+            </div>
+
+            <span class="team-count">
+                {{ teams|length }} kelompok
+            </span>
+        </div>
+
+        <div class="team-grid">
 
             {% for team in teams %}
-                <div style="padding: 20px; margin-bottom: 16px; background: white; border-radius: 12px;">
-                    <h3>{{ team.name }}</h3>
-                    <p>{{ team.course_name }}</p>
-                    <p>{{ team.description }}</p>
 
-                    <p>
-                        <strong>Kode Undangan:</strong>
-                        {{ team.invite_code }}
+                <article class="team-card">
+
+                    <div class="team-card-top">
+                        <span class="team-label">RUANG KOLABORASI</span>
+                        <span class="team-symbol">✳</span>
+                    </div>
+
+                    <h3>{{ team.name }}</h3>
+
+                    <p class="team-course">
+                        {{ team.course_name }}
                     </p>
 
-                    <h4>Anggota Kelompok</h4>
+                    {% if team.description %}
+                        <p class="team-description">
+                            {{ team.description }}
+                        </p>
+                    {% else %}
+                        <p class="team-description muted-text">
+                            Belum ada deskripsi kelompok.
+                        </p>
+                    {% endif %}
 
-                    {% for membership in team.memberships.all %}
-                        <p>• {{ membership.user.username }}</p>
-                    {% endfor %}
+                    <div class="invite-code">
+                        <span>KODE UNDANGAN</span>
+                        <strong>{{ team.invite_code }}</strong>
+                    </div>
 
-                    <div style="margin-top: 16px;">
-                        <a href="{% url 'participation:create_task' team.id %}">
+                    <div class="team-members">
+                        <h4>Anggota Kelompok</h4>
+
+                        <div class="member-list">
+                            {% for membership in team.memberships.all %}
+                                <span class="member-chip">
+                                    <span class="member-dot"></span>
+                                    {{ membership.user.username }}
+                                </span>
+                            {% empty %}
+                                <span class="muted-text">
+                                    Belum ada anggota.
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="team-card-actions">
+
+                        <a class="team-link link-primary"
+                           href="{% url 'participation:task_list' team.id %}">
+                            Lihat Daftar Tugas ↗
+                        </a>
+
+                        <a class="team-link"
+                           href="{% url 'participation:create_task' team.id %}">
                             + Buat Tugas
                         </a>
 
-                        <a href="{% url 'participation:task_list' team.id %}">
-                            Lihat Daftar Tugas
-                        </a>
-
                         {% if team.created_by == request.user %}
-                            <a href="{% url 'participation:add_member' team.id %}">
+                            <a class="team-link"
+                               href="{% url 'participation:add_member' team.id %}">
                                 + Tambah Anggota
                             </a>
                         {% endif %}
+
                     </div>
-                </div>
+
+                </article>
+
             {% empty %}
-                <p>Kamu belum bergabung dengan kelompok mana pun.</p>
+
+                <div class="empty-team">
+                    <span class="empty-symbol">✳</span>
+                    <h3>Belum ada kelompok.</h3>
+                    <p>
+                        Yuk, mulai perjalanan kolaborasimu dengan membuat
+                        kelompok pertama.
+                    </p>
+
+                    <a class="dashboard-button button-create"
+                       href="{% url 'participation:create_team' %}">
+                        + Buat Kelompok
+                    </a>
+                </div>
+
             {% endfor %}
-        </section>
 
-        <section class="feature-grid">
-            <div class="feature-card feature-lilac">
+        </div>
+
+    </section>
+
+    <section class="feature-section">
+
+        <div class="section-title">
+            <div>
+                <p class="dashboard-eyebrow">EXPLORE KERKOOL</p>
+                <h2>Semua progres dalam satu tempat.</h2>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+
+            <article class="feature-card feature-lilac">
                 <span class="feature-index">01 / KELOMPOK</span>
-                <h3>Kelompok saya</h3>
+                <span class="feature-icon">✳</span>
+                <h3>Kelompok Saya</h3>
                 <p>Lihat informasi dan anggota kelompokmu.</p>
-            </div>
+            </article>
 
-            <div class="feature-card feature-peach">
+            <article class="feature-card feature-peach">
                 <span class="feature-index">02 / TUGAS</span>
-                <h3>Daftar tugas</h3>
-                <p>Lihat pembagian tugas dan tanggung jawab anggota.</p>
-            </div>
+                <span class="feature-icon">↗</span>
+                <h3>Daftar Tugas</h3>
+                <p>Pantau pembagian tugas dan tanggung jawab anggota.</p>
+            </article>
 
-            <div class="feature-card feature-lime">
+            <article class="feature-card feature-lime">
                 <span class="feature-index">03 / AKTIVITAS</span>
+                <span class="feature-icon">✎</span>
                 <h3>Activity Log</h3>
                 <p>Catat aktivitas dan perkembangan pekerjaanmu.</p>
-            </div>
+            </article>
 
-            <div class="feature-card feature-blue">
+            <article class="feature-card feature-blue">
                 <span class="feature-index">04 / BUKTI</span>
+                <span class="feature-icon">▧</span>
                 <h3>Evidence</h3>
                 <p>Simpan bukti pekerjaan sebagai dokumentasi kontribusi.</p>
-            </div>
-        </section>
-    </main>
+            </article>
 
-    <footer class="site-footer">
-        <span>CoolYa!</span>
-        <span>MATIL Tracker · Progress you can see.</span>
-    </footer>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <span>CoolYa!</span>
+    <span>KerKool · Progress you can see.</span>
+</footer>
+
 </body>
 </html>
