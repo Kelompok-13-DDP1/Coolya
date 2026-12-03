@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Lost &amp; Found{% endblock %} · CoolYa!</title>
     <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <style>
+      /* Cegah form melebar keluar kartu saat ada teks panjang tanpa spasi,
+         misalnya nama file foto di kolom "Currently: ...". */
+      .form-stack {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .form-stack p {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    </style>
+    {% block extra_head %}{% endblock %}
   </head>
   <body>
     <header class="site-header">
