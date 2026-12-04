@@ -52,7 +52,7 @@
 
 .form-eyebrow {
     color: #668b70;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
     margin-bottom: 10px;
@@ -126,7 +126,7 @@
 .form-note {
     margin-top: 24px;
     color: #929c94;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
     text-align: center;
 }
@@ -228,4 +228,93 @@
 .team-create-card .form-fields select,
 .team-create-card .form-fields textarea {
     transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Forms follow the same shell as the KerKool dashboard. */
+.participation-form-body {
+    min-height: 100vh;
+    background: #f7f8f2;
+    color: #203b32;
+}
+
+.form-site-header {
+    width: min(1120px, calc(100% - 48px));
+    min-height: 76px;
+    padding: 0;
+    margin: 0 auto;
+    background: transparent;
+    border-bottom: 1px solid #e7eae1;
+}
+
+.form-site-header .brand {
+    gap: 10px;
+    color: #203b32;
+    font-size: 1.55rem;
+    font-weight: 850;
+    letter-spacing: -.08em;
+}
+
+.form-site-header .brand-mark {
+    width: 33px;
+    height: 33px;
+    border-radius: 12px 12px 12px 4px;
+    background: #d9f36e;
+    color: #203b32;
+}
+
+.form-site-header .main-nav {
+    align-items: center;
+    gap: 24px;
+}
+
+.form-site-header .main-nav a {
+    color: #5b6d66;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.form-page {
+    min-height: calc(100vh - 76px);
+    padding: 42px 20px 68px;
+    align-items: flex-start;
+}
+
+.form-card {
+    position: relative;
+    padding: 40px 42px 36px;
+    border-color: #e7eae1;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(32, 59, 50, .045);
+}
+
+.form-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 6px;
+    border-radius: 22px 22px 0 0;
+    background: #e9e4f8;
+    content: "";
+}
+
+.task-form-card::before { background: #fae0d2; }
+.form-icon { background: #e9e4f8; color: #7c75c5; }
+.task-form-card .form-icon { background: #fae0d2; color: #a56e4b; }
+.form-eyebrow { color: #668b70; }
+.form-card h1 { letter-spacing: -.045em; }
+.form-submit { background: #d9f36e; color: #203b32; }
+.form-submit:hover { background: #cfee59; }
+
+@media (max-width: 680px) {
+    .form-site-header {
+        width: calc(100% - 32px);
+        min-height: 68px;
+        padding: 10px 0;
+    }
+
+    .form-site-header .main-nav { gap: 16px; }
+    .form-page { min-height: calc(100vh - 68px); padding: 28px 16px 48px; }
+    .form-card { padding: 34px 22px 28px; }
 }

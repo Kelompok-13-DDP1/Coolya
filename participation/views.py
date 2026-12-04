@@ -1,15 +1,19 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Prefetch
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .models import (
     Team,
     TeamMembership,
     Task,
     TaskAssignment,
-    ProgressHistory
+    ProgressHistory,
+    ActivityLog,
+    Evidence,
 )
 
 from .forms import (
@@ -26,10 +30,44 @@ def dashboard(request):
         memberships__user=request.user
     ).distinct()
 
+    tasks = Task.objects.filter(team__in=teams).prefetch_related("assignments")
+    assignments = TaskAssignment.objects.filter(task__team__in=teams)
+    total_assignments = assignments.count()
+    completed_assignments = assignments.filter(status="completed").count()
+    progress_total = sum(
+        100 if assignment.status == "completed" else assignment.progress
+        for assignment in assignments
+    )
+    progress = round(progress_total / total_assignments) if total_assignments else 0
+
+    recent_activities = ActivityLog.objects.filter(
+        assignment__task__team__in=teams
+    ).select_related(
+        "assignment__user",
+        "assignment__task",
+    ).order_by("-created_at")[:5]
+    recent_evidence = Evidence.objects.filter(
+        activity__assignment__task__team__in=teams
+    ).select_related(
+        "activity__assignment__user",
+        "activity__assignment__task",
+    ).order_by("-uploaded_at")[:5]
+
     return render(
         request,
         "participation/dashboard.html",
-        {"teams": teams}
+        {
+            "teams": teams,
+            "dashboard_stats": {
+                "teams": teams.count(),
+                "tasks": tasks.count(),
+                "members": TeamMembership.objects.filter(team__in=teams).count(),
+                "completed": completed_assignments,
+                "progress": progress,
+            },
+            "recent_activities": recent_activities,
+            "recent_evidence": recent_evidence,
+        }
     )
 
 
@@ -150,7 +188,10 @@ def create_task(request, team_id):
                     user=membership.user
                 )
 
-            return redirect("participation:dashboard")
+            return redirect(
+                "participation:task_list",
+                team_id=team.id
+            )
 
     else:
         form = TaskForm(team=team)
@@ -173,21 +214,113 @@ def task_list(request, team_id):
     if not team.memberships.filter(user=request.user).exists():
         raise PermissionDenied
 
-    tasks = Task.objects.filter(
-        team=team
-    ).order_by("-created_at")
+    history_queryset = ProgressHistory.objects.order_by("created_at")
+    assignment_queryset = TaskAssignment.objects.select_related(
+        "user"
+    ).prefetch_related(
+        Prefetch("progress_history", queryset=history_queryset)
+    )
+    tasks = list(
+        Task.objects.filter(team=team)
+        .order_by("-created_at")
+        .prefetch_related(
+            Prefetch("assignments", queryset=assignment_queryset)
+        )
+    )
+
+    now = timezone.now()
+    total_assignments = 0
+    total_progress = 0
+    completed_task_count = 0
+    overdue_task_count = 0
+
+    for task in tasks:
+        assignments = list(task.assignments.all())
+        task.rows = assignments
+        task.assignment_count = len(assignments)
+        task.completed_assignment_count = sum(
+            assignment.status == "completed"
+            for assignment in assignments
+        )
+        task.average_progress = 0
+
+        for assignment in assignments:
+            assignment.display_progress = (
+                100
+                if assignment.status == "completed"
+                else min(100, max(0, assignment.progress))
+            )
+            total_progress += assignment.display_progress
+            assignment.progress = assignment.display_progress
+            assignment.is_mine = assignment.user_id == request.user.id
+            assignment.history = list(assignment.progress_history.all())
+            previous_progress = 0
+            for history in assignment.history:
+                history.previous_progress = previous_progress
+                previous_progress = history.progress
+
+        if assignments:
+            task.average_progress = round(
+                sum(
+                    assignment.display_progress
+                    for assignment in assignments
+                ) / len(assignments)
+            )
+
+        if assignments and all(
+            assignment.status == "completed"
+            or assignment.display_progress == 100
+            for assignment in assignments
+        ):
+            task.progress_status = "completed"
+            task.progress_status_label = "Selesai"
+            completed_task_count += 1
+        elif any(
+            assignment.status == "in_progress"
+            or assignment.display_progress > 0
+            for assignment in assignments
+        ):
+            task.progress_status = "in_progress"
+            task.progress_status_label = "Sedang berjalan"
+        else:
+            task.progress_status = "not_started"
+            task.progress_status_label = "Belum dimulai"
+
+        task.is_overdue = bool(
+            task.deadline
+            and task.deadline < now
+            and task.progress_status != "completed"
+        )
+        overdue_task_count += task.is_overdue
+        total_assignments += len(assignments)
+        task.status = task.progress_status
+        task.status_display = task.progress_status_label
+        task.progress = task.average_progress
+
+    team_progress = (
+        round(total_progress / total_assignments)
+        if total_assignments
+        else 0
+    )
 
     return render(
         request,
         "participation/task_list.html",
         {
             "team": team,
-            "tasks": tasks
+            "tasks": tasks,
+            "summary": {
+                "total": len(tasks),
+                "members": team.memberships.count(),
+                "completed": completed_task_count,
+                "need_news": overdue_task_count,
+            },
         }
     )
 
 
 @login_required
+@require_POST
 def update_task_status(request, assignment_id):
     assignment = get_object_or_404(
         TaskAssignment,
@@ -204,7 +337,14 @@ def update_task_status(request, assignment_id):
 
         if new_status in allowed_statuses:
             assignment.status = new_status
-            assignment.save(update_fields=["status"])
+            update_fields = ["status"]
+            if new_status == "completed":
+                assignment.progress = 100
+                update_fields.append("progress")
+            elif new_status == "not_started":
+                assignment.progress = 0
+                update_fields.append("progress")
+            assignment.save(update_fields=update_fields)
 
     return redirect(
         "participation:task_list",
@@ -213,6 +353,7 @@ def update_task_status(request, assignment_id):
 
 
 @login_required
+@require_POST
 def update_task_progress(request, assignment_id):
     assignment = get_object_or_404(
         TaskAssignment,
@@ -232,7 +373,13 @@ def update_task_progress(request, assignment_id):
 
         if 0 <= new_progress <= 100:
             assignment.progress = new_progress
-            assignment.save(update_fields=["progress"])
+            if new_progress == 100:
+                assignment.status = "completed"
+            elif new_progress > 0:
+                assignment.status = "in_progress"
+            else:
+                assignment.status = "not_started"
+            assignment.save(update_fields=["progress", "status"])
 
             ProgressHistory.objects.create(
                 assignment=assignment,
