@@ -20,7 +20,8 @@ from .forms import (
     TeamForm,
     AddMemberForm,
     JoinTeamForm,
-    TaskForm
+    TaskForm,
+    ProgressUpdateForm,
 )
 
 
@@ -215,10 +216,15 @@ def task_list(request, team_id):
         raise PermissionDenied
 
     history_queryset = ProgressHistory.objects.order_by("created_at")
+    evidence_queryset = Evidence.objects.order_by("-uploaded_at")
+    activity_queryset = ActivityLog.objects.prefetch_related(
+        Prefetch("evidences", queryset=evidence_queryset)
+    ).order_by("-created_at")
     assignment_queryset = TaskAssignment.objects.select_related(
         "user"
     ).prefetch_related(
-        Prefetch("progress_history", queryset=history_queryset)
+        Prefetch("progress_history", queryset=history_queryset),
+        Prefetch("activities", queryset=activity_queryset),
     )
     tasks = list(
         Task.objects.filter(team=team)
@@ -254,6 +260,7 @@ def task_list(request, team_id):
             assignment.progress = assignment.display_progress
             assignment.is_mine = assignment.user_id == request.user.id
             assignment.history = list(assignment.progress_history.all())
+            assignment.activity_items = list(assignment.activities.all())[:5]
             previous_progress = 0
             for history in assignment.history:
                 history.previous_progress = previous_progress
@@ -336,6 +343,7 @@ def update_task_status(request, assignment_id):
         )
 
         if new_status in allowed_statuses:
+            previous_status = assignment.status
             assignment.status = new_status
             update_fields = ["status"]
             if new_status == "completed":
@@ -345,6 +353,14 @@ def update_task_status(request, assignment_id):
                 assignment.progress = 0
                 update_fields.append("progress")
             assignment.save(update_fields=update_fields)
+            if previous_status != new_status:
+                ActivityLog.objects.create(
+                    assignment=assignment,
+                    description=(
+                        f"Status tugas diperbarui menjadi "
+                        f"{allowed_statuses[new_status]}."
+                    ),
+                )
 
     return redirect(
         "participation:task_list",
@@ -361,30 +377,43 @@ def update_task_progress(request, assignment_id):
         user=request.user
     )
 
-    if request.method == "POST":
-        try:
-            new_progress = int(
-                request.POST.get("progress", -1)
-            )
-        except (TypeError, ValueError):
-            new_progress = -1
+    form = ProgressUpdateForm(request.POST, request.FILES)
+    if form.is_valid():
+        new_progress = form.cleaned_data["progress"]
+        note = form.cleaned_data["note"].strip()
+        evidence_file = form.cleaned_data.get("evidence_file")
+        evidence_description = form.cleaned_data[
+            "evidence_description"
+        ].strip()
 
-        note = request.POST.get("note", "").strip()
+        assignment.progress = new_progress
+        if new_progress == 100:
+            assignment.status = "completed"
+        elif new_progress > 0:
+            assignment.status = "in_progress"
+        else:
+            assignment.status = "not_started"
+        assignment.save(update_fields=["progress", "status"])
 
-        if 0 <= new_progress <= 100:
-            assignment.progress = new_progress
-            if new_progress == 100:
-                assignment.status = "completed"
-            elif new_progress > 0:
-                assignment.status = "in_progress"
-            else:
-                assignment.status = "not_started"
-            assignment.save(update_fields=["progress", "status"])
+        ProgressHistory.objects.create(
+            assignment=assignment,
+            progress=new_progress,
+            note=note
+        )
 
-            ProgressHistory.objects.create(
-                assignment=assignment,
-                progress=new_progress,
-                note=note
+        activity_description = f"Progres diperbarui menjadi {new_progress}%."
+        if note:
+            activity_description += f" {note}"
+        activity = ActivityLog.objects.create(
+            assignment=assignment,
+            description=activity_description,
+        )
+
+        if evidence_file:
+            Evidence.objects.create(
+                activity=activity,
+                file=evidence_file,
+                description=evidence_description,
             )
 
     return redirect(

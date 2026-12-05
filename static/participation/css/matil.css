@@ -1281,6 +1281,86 @@ body {
     .tracker-body .heading-actions .button { flex: 1 1 auto; }
 }
 
+/* Evidence and activity history */
+.evidence-fields {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    background: #f7f8f3;
+    border: 1px solid #e4e9e1;
+    border-radius: 16px;
+}
+
+.evidence-fields input[type="file"] {
+    padding: 10px;
+    background: #fff;
+}
+
+.activity-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e4e9e1;
+}
+
+.activity-box summary,
+.history-box summary,
+.update-box summary {
+    cursor: pointer;
+    color: #172d2a;
+    font-weight: 700;
+}
+
+.activity-list {
+    display: grid;
+    gap: 14px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity-list li {
+    display: grid;
+    grid-template-columns: 10px 1fr;
+    gap: 12px;
+}
+
+.activity-dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #82a88a;
+    box-shadow: 0 0 0 4px #dff0d4;
+}
+
+.activity-content time {
+    color: #5c6d66;
+    font-size: .78rem;
+}
+
+.activity-content p {
+    margin: 3px 0 6px;
+    color: #172d2a;
+}
+
+.evidence-item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #dcecf0;
+    color: #172d2a;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.evidence-item:hover,
+.evidence-item:focus-visible {
+    background: #d6f36f;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .tracker-body .task-card,
     .tracker-body .filter-chip {

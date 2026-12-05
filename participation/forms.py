@@ -122,3 +122,25 @@ class TaskForm(forms.ModelForm):
             self.fields["assignees"].queryset = (
                 TeamMembership.objects.filter(team=team)
             )
+
+
+class ProgressUpdateForm(forms.Form):
+    progress = forms.IntegerField(min_value=0, max_value=100, label="Progres")
+    note = forms.CharField(
+        required=False,
+        max_length=1000,
+        label="Catatan perkembangan",
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+    evidence_file = forms.FileField(required=False, label="File evidence")
+    evidence_description = forms.CharField(
+        required=False,
+        max_length=255,
+        label="Keterangan evidence",
+    )
+
+    def clean_evidence_file(self):
+        evidence_file = self.cleaned_data.get("evidence_file")
+        if evidence_file and evidence_file.size > 10 * 1024 * 1024:
+            raise forms.ValidationError("Ukuran file evidence maksimal 10 MB.")
+        return evidence_file
