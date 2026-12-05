@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
+from datetime import timedelta
 from django.views.decorators.http import require_POST
 
 from .models import (
@@ -14,6 +15,7 @@ from .models import (
     ProgressHistory,
     ActivityLog,
     Evidence,
+    PeerReview,
 )
 
 from .forms import (
@@ -22,6 +24,9 @@ from .forms import (
     JoinTeamForm,
     TaskForm,
     ProgressUpdateForm,
+    PeerReviewForm,
+    TaskDeadlineForm,
+    SelfContributionForm,
 )
 
 
@@ -180,6 +185,8 @@ def create_task(request, team_id):
             task = form.save(commit=False)
             task.team = team
             task.created_by = request.user
+            if not task.peer_review_deadline and task.deadline:
+                task.peer_review_deadline = task.deadline + timedelta(days=3)
             task.save()
 
             # Membuat penugasan untuk setiap anggota terpilih
@@ -220,11 +227,13 @@ def task_list(request, team_id):
     activity_queryset = ActivityLog.objects.prefetch_related(
         Prefetch("evidences", queryset=evidence_queryset)
     ).order_by("-created_at")
+    review_queryset = PeerReview.objects.order_by("-updated_at")
     assignment_queryset = TaskAssignment.objects.select_related(
         "user"
     ).prefetch_related(
         Prefetch("progress_history", queryset=history_queryset),
         Prefetch("activities", queryset=activity_queryset),
+        Prefetch("peer_reviews", queryset=review_queryset),
     )
     tasks = list(
         Task.objects.filter(team=team)
@@ -241,6 +250,21 @@ def task_list(request, team_id):
     overdue_task_count = 0
 
     for task in tasks:
+        task.review_deadline = task.peer_review_deadline
+        if not task.review_deadline and task.deadline:
+            task.review_deadline = task.deadline + timedelta(days=3)
+        task.peer_review_open = bool(
+            task.deadline
+            and task.review_deadline
+            and now >= task.deadline
+            and now <= task.review_deadline
+        )
+        task.peer_review_waiting = bool(
+            task.deadline and now < task.deadline
+        )
+        task.peer_review_closed = bool(
+            task.review_deadline and now > task.review_deadline
+        )
         assignments = list(task.assignments.all())
         task.rows = assignments
         task.assignment_count = len(assignments)
@@ -261,6 +285,24 @@ def task_list(request, team_id):
             assignment.is_mine = assignment.user_id == request.user.id
             assignment.history = list(assignment.progress_history.all())
             assignment.activity_items = list(assignment.activities.all())[:5]
+            assignment.peer_review_items = list(assignment.peer_reviews.all())
+            assignment.review_count = len(assignment.peer_review_items)
+            assignment.review_average = (
+                round(
+                    sum(review.score for review in assignment.peer_review_items)
+                    / assignment.review_count
+                )
+                if assignment.review_count
+                else None
+            )
+            assignment.my_review = next(
+                (
+                    review
+                    for review in assignment.peer_review_items
+                    if review.reviewer_id == request.user.id
+                ),
+                None,
+            )
             previous_progress = 0
             for history in assignment.history:
                 history.previous_progress = previous_progress
@@ -419,4 +461,114 @@ def update_task_progress(request, assignment_id):
     return redirect(
         "participation:task_list",
         team_id=assignment.task.team_id
+    )
+
+
+@login_required
+@require_POST
+def submit_peer_review(request, assignment_id):
+    assignment = get_object_or_404(
+        TaskAssignment.objects.select_related("task"),
+        id=assignment_id,
+    )
+    if not assignment.task.team.memberships.filter(user=request.user).exists():
+        raise PermissionDenied
+    if assignment.user_id == request.user.id:
+        raise PermissionDenied
+
+    now = timezone.now()
+    review_deadline = assignment.task.peer_review_deadline
+    if not review_deadline and assignment.task.deadline:
+        review_deadline = assignment.task.deadline + timedelta(days=3)
+    if (
+        not assignment.task.deadline
+        or now < assignment.task.deadline
+        or not review_deadline
+        or now > review_deadline
+    ):
+        return redirect(
+            "participation:task_list",
+            team_id=assignment.task.team_id,
+        )
+
+    form = PeerReviewForm(request.POST)
+    if form.is_valid():
+        PeerReview.objects.update_or_create(
+            assignment=assignment,
+            reviewer=request.user,
+            defaults=form.cleaned_data,
+        )
+
+    return redirect(
+        "participation:task_list",
+        team_id=assignment.task.team_id,
+    )
+
+
+@login_required
+@require_POST
+def update_task_deadline(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    if task.created_by_id != request.user.id:
+        raise PermissionDenied
+
+    form = TaskDeadlineForm(request.POST)
+    if form.is_valid():
+        old_deadline = task.deadline
+        old_review_deadline = task.peer_review_deadline
+        new_deadline = form.cleaned_data["deadline"]
+
+        task.deadline = new_deadline
+        default_review_deadline = (
+            old_deadline + timedelta(days=3)
+            if old_deadline
+            else None
+        )
+        if (
+            not old_review_deadline
+            or old_review_deadline == default_review_deadline
+        ):
+            task.peer_review_deadline = new_deadline + timedelta(days=3)
+        task.save(update_fields=["deadline", "peer_review_deadline"])
+
+        old_deadline_label = (
+            old_deadline.strftime("%d %b %Y, %H:%M")
+            if old_deadline
+            else "belum ditentukan"
+        )
+        new_deadline_label = new_deadline.strftime("%d %b %Y, %H:%M")
+
+        for assignment in task.assignments.all():
+            ActivityLog.objects.create(
+                assignment=assignment,
+                description=(
+                    "Deadline tugas diubah dari "
+                    f"{old_deadline_label} menjadi {new_deadline_label}."
+                ),
+            )
+
+    return redirect(
+        "participation:task_list",
+        team_id=task.team_id,
+    )
+
+
+@login_required
+@require_POST
+def update_self_contribution(request, assignment_id):
+    assignment = get_object_or_404(
+        TaskAssignment,
+        id=assignment_id,
+        user=request.user,
+    )
+    form = SelfContributionForm(request.POST)
+    if form.is_valid():
+        assignment.contribution_note = form.cleaned_data[
+            "contribution_note"
+        ].strip()
+        assignment.save(update_fields=["contribution_note"])
+
+    return redirect(
+        "participation:task_list",
+        team_id=assignment.task.team_id,
     )

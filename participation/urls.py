@@ -48,4 +48,22 @@ urlpatterns = [
         views.update_task_progress,
         name="update_task_progress"
     ),
+
+    path(
+        "penugasan/<int:assignment_id>/peer-review/",
+        views.submit_peer_review,
+        name="submit_peer_review"
+    ),
+
+    path(
+        "tugas/<int:task_id>/ubah-deadline/",
+        views.update_task_deadline,
+        name="update_task_deadline"
+    ),
+
+    path(
+        "penugasan/<int:assignment_id>/kontribusi-pribadi/",
+        views.update_self_contribution,
+        name="update_self_contribution"
+    ),
 ]

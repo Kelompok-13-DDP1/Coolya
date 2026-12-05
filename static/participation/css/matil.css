@@ -1361,6 +1361,360 @@ body {
     background: #d6f36f;
 }
 
+.peer-review-box,
+.peer-review-summary {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e4e9e1;
+}
+
+.peer-review-box summary,
+.peer-review-summary summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    color: #172d2a;
+    font-weight: 700;
+}
+
+.review-note {
+    margin: 9px 0 12px;
+    color: #5c6d66;
+    font-size: .86rem;
+    line-height: 1.55;
+}
+
+.peer-review-form {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    background: #e8e0fa;
+    border: 1px solid #e4e9e1;
+    border-radius: 16px;
+}
+
+.peer-review-form input,
+.peer-review-form textarea {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.review-score-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dff0d4;
+    color: #172d2a;
+    font-size: .82rem;
+}
+
+.anonymous-feedback-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.anonymous-feedback {
+    padding: 12px 14px;
+    background: #fcfcf9;
+    border: 1px solid #e4e9e1;
+    border-radius: 14px;
+}
+
+.anonymous-feedback strong {
+    color: #172d2a;
+}
+
+.anonymous-feedback p {
+    margin: 6px 0 3px;
+    color: #172d2a;
+    line-height: 1.5;
+}
+
+.anonymous-feedback span {
+    color: #5c6d66;
+    font-size: .88rem;
+}
+
+/* Peer review card refinement */
+.peer-review-box {
+    padding: 16px;
+    background: #fcfcf9;
+    border: 1px solid #e4e9e1;
+    border-radius: 18px;
+}
+
+.peer-review-box summary {
+    min-height: 28px;
+}
+
+.review-action-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e8e0fa;
+    color: #172d2a;
+    font-size: .78rem;
+}
+
+.review-intro {
+    display: grid;
+    gap: 2px;
+    margin: 14px 0;
+    padding: 12px 14px;
+    background: #dcecf0;
+    border-radius: 14px;
+}
+
+.review-intro span,
+.field-hint {
+    color: #5c6d66;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.peer-review-form {
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.review-form-section {
+    display: grid;
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid #e4e9e1;
+}
+
+.review-form-section > div {
+    display: grid;
+    gap: 7px;
+}
+
+.peer-review-form input[type="number"] {
+    width: min(180px, 100%);
+}
+
+.peer-review-form textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+@media (max-width: 680px) {
+    .peer-review-form input[type="number"] {
+        width: 100%;
+    }
+}
+
+.review-form-section:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.review-section-label {
+    color: #5c6d66;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+.review-self-section {
+    padding: 14px;
+    background: #dff0d4;
+    border: 0;
+    border-radius: 14px;
+}
+
+.peer-review-form .button {
+    margin-top: 14px;
+}
+
+.peer-review-locked {
+    display: grid;
+    gap: 3px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #e9eddf;
+    border: 1px dashed #cbd5c8;
+    border-radius: 14px;
+    color: #172d2a;
+}
+
+.peer-review-locked span {
+    color: #5c6d66;
+    font-size: .82rem;
+}
+
+.peer-review-locked.is-closed {
+    background: #f8d9d2;
+    border-color: #e9b9b0;
+}
+
+.self-contribution-field {
+    display: grid;
+    gap: 7px;
+    padding: 14px;
+    background: #dff0d4;
+    border: 1px solid #e4e9e1;
+    border-radius: 16px;
+}
+
+.self-contribution-field textarea {
+    background: #fff;
+}
+
+.deadline-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.deadline-accent {
+    color: #8f3c31;
+    font-style: normal;
+}
+
+.deadline-editor {
+    width: fit-content;
+    max-width: calc(100% - 8px);
+    margin: 12px 0 4px;
+    padding: 12px 16px;
+    background: #ffdfce;
+    border: 1px solid #e4e9e1;
+    border-radius: 16px;
+}
+
+.deadline-editor summary {
+    cursor: pointer;
+    color: #172d2a;
+    font-weight: 700;
+}
+
+.deadline-editor form {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    min-width: min(320px, 100%);
+}
+
+.deadline-editor input {
+    width: min(300px, 100%);
+}
+
+.contribution-preview {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 11px 13px;
+    background: #dff0d4;
+    border-radius: 14px;
+}
+
+.contribution-preview > span {
+    color: #5c6d66;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.contribution-preview p {
+    margin: 0;
+    color: #172d2a;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.contribution-editor {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 14px;
+    background: #dff0d4;
+    border: 1px solid #e4e9e1;
+    border-radius: 16px;
+}
+
+.contribution-editor-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.contribution-editor-heading > div {
+    display: grid;
+    gap: 3px;
+}
+
+.contribution-editor-heading span:first-child {
+    color: #172d2a;
+    font-weight: 800;
+}
+
+.contribution-editor-heading p {
+    margin: 0;
+    color: #5c6d66;
+    font-size: .84rem;
+    line-height: 1.45;
+}
+
+.no-score-badge {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: #5c6d66;
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.contribution-editor form {
+    display: grid;
+    gap: 10px;
+}
+
+.contribution-editor textarea {
+    width: 100%;
+    background: #fff;
+}
+
+/* Align deadline editor with the member-card inset. */
+.tracker-body .deadline-editor {
+    width: fit-content;
+    max-width: calc(100% - 56px);
+    margin-left: 28px;
+}
+
+@media (max-width: 680px) {
+    .deadline-editor {
+        width: calc(100% - 8px);
+        max-width: none;
+        margin-left: 0;
+    }
+
+    .deadline-editor input {
+        width: 100%;
+    }
+
+    .contribution-editor-heading {
+        display: grid;
+    }
+
+    .tracker-body .deadline-editor {
+        width: calc(100% - 32px);
+        max-width: none;
+        margin-left: 16px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .tracker-body .task-card,
     .tracker-body .filter-chip {

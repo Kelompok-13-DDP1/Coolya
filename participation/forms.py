@@ -94,12 +94,13 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["title", "description", "deadline"]
+        fields = ["title", "description", "deadline", "peer_review_deadline"]
 
         labels = {
             "title": "Judul Tugas",
             "description": "Deskripsi Tugas",
             "deadline": "Deadline",
+            "peer_review_deadline": "Deadline Peer Review",
         }
 
         widgets = {
@@ -113,6 +114,9 @@ class TaskForm(forms.ModelForm):
             "deadline": forms.DateTimeInput(attrs={
                 "type": "datetime-local"
             }),
+            "peer_review_deadline": forms.DateTimeInput(attrs={
+                "type": "datetime-local"
+            }),
         }
 
     def __init__(self, *args, team=None, **kwargs):
@@ -122,6 +126,33 @@ class TaskForm(forms.ModelForm):
             self.fields["assignees"].queryset = (
                 TeamMembership.objects.filter(team=team)
             )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        deadline = cleaned_data.get("deadline")
+        peer_review_deadline = cleaned_data.get("peer_review_deadline")
+        if (
+            deadline
+            and peer_review_deadline
+            and peer_review_deadline <= deadline
+        ):
+            self.add_error(
+                "peer_review_deadline",
+                "Deadline peer review harus setelah deadline tugas.",
+            )
+        elif peer_review_deadline and not deadline:
+            self.add_error(
+                "deadline",
+                "Isi deadline tugas sebelum menentukan deadline peer review.",
+            )
+        return cleaned_data
+
+
+class TaskDeadlineForm(forms.Form):
+    deadline = forms.DateTimeField(
+        label="Deadline tugas baru",
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+    )
 
 
 class ProgressUpdateForm(forms.Form):
@@ -144,3 +175,31 @@ class ProgressUpdateForm(forms.Form):
         if evidence_file and evidence_file.size > 10 * 1024 * 1024:
             raise forms.ValidationError("Ukuran file evidence maksimal 10 MB.")
         return evidence_file
+
+
+class SelfContributionForm(forms.Form):
+    contribution_note = forms.CharField(
+        required=False,
+        max_length=2000,
+        label="Kontribusiku di tugas ini",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+
+class PeerReviewForm(forms.Form):
+    score = forms.IntegerField(
+        min_value=0,
+        max_value=100,
+        label="Skor peer review",
+    )
+    work_description = forms.CharField(
+        max_length=2000,
+        label="Menurutmu, dia mengerjakan apa?",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    message = forms.CharField(
+        required=False,
+        max_length=1000,
+        label="Ada yang ingin disampaikan?",
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )

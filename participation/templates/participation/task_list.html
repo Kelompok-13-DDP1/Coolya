@@ -62,7 +62,10 @@
             <div><span class="task-number">TASK {{ forloop.revcounter|stringformat:"02d" }}</span><h3 class="task-title">{{ task.title }}</h3><p class="task-description">{{ task.description|default:"Tidak ada deskripsi tugas." }}</p></div>
             <span class="status-badge status-{{ task.status }}">{{ task.status_display }}</span>
         </div>
-        <div class="task-meta"><span>Deadline: {% if task.deadline %}{{ task.deadline|date:"d M Y, H:i" }}{% else %}Belum ditentukan{% endif %}</span><span>Dibuat oleh: {% if task.created_by %}{{ task.created_by.username }}{% else %}Tidak diketahui{% endif %}</span></div>
+        <div class="task-meta"><span class="deadline-meta">Deadline: <strong class="deadline-accent">{% if task.deadline %}{{ task.deadline|date:"d M Y, H:i" }}{% else %}Belum ditentukan{% endif %}</strong></span><span>Dibuat oleh: {% if task.created_by %}{{ task.created_by.username }}{% else %}Tidak diketahui{% endif %}</span></div>
+        {% if task.created_by_id == request.user.id %}
+        <details class="deadline-editor"><summary>Ubah deadline tugas</summary><form method="POST" action="{% url 'participation:update_task_deadline' task.id %}">{% csrf_token %}<label for="deadline-{{ task.id }}">Deadline baru</label><input id="deadline-{{ task.id }}" type="datetime-local" name="deadline" value="{{ task.deadline|date:'Y-m-d\TH:i' }}" required><p class="field-hint">Deadline peer review akan ikut bergeser jika masih memakai batas otomatis.</p><button type="submit" class="button button-secondary button-small">Simpan deadline</button></form></details>
+        {% endif %}
         <div class="task-progress-summary"><div class="progress-info"><span>Progres seluruh tugas</span><strong>{{ task.progress }}%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ task.progress }}"><span class="progress-fill" style="width: {{ task.progress }}%"></span></div></div>
         <h4 class="member-heading">Anggota yang bertanggung jawab</h4>
 
@@ -72,6 +75,18 @@
             <p class="part-note">Penugasan anggota - Perbarui progres sesuai perkembanganmu.</p>
             <div class="progress-info"><span>Progres pekerjaan</span><strong>{{ a.progress }}%</strong></div>
             <div class="progress-track"><div class="progress-fill" style="width: {{ a.progress }}%"></div></div>
+
+            {% if a.is_mine %}
+            <div class="contribution-editor">
+                <div class="contribution-editor-heading"><div><span>Kontribusi pribadi</span><p>Ceritakan apa yang sudah kamu kerjakan tanpa penilaian angka.</p></div><span class="no-score-badge">Tanpa nilai</span></div>
+                <form method="POST" action="{% url 'participation:update_self_contribution' a.id %}">
+                    {% csrf_token %}
+                    <label class="visually-hidden" for="contribution-{{ a.id }}">Kontribusiku di tugas ini</label>
+                    <textarea id="contribution-{{ a.id }}" name="contribution_note" rows="3" maxlength="2000" placeholder="Contoh: Saya menyusun latar belakang dan merapikan hasil akhir.">{{ a.contribution_note }}</textarea>
+                    <button type="submit" class="button button-secondary button-small">Simpan kontribusi</button>
+                </form>
+            </div>
+            {% endif %}
 
             {% if a.is_mine %}
             <details class="update-box">
@@ -97,6 +112,35 @@
 
             {% if a.activity_items %}
             <details class="activity-box"><summary>Activity log dan evidence ({{ a.activity_items|length }})</summary><ul class="activity-list">{% for activity in a.activity_items %}<li><div class="activity-dot" aria-hidden="true"></div><div class="activity-content"><time>{{ activity.created_at|date:"d M Y, H:i" }}</time><p>{{ activity.description }}</p>{% for evidence in activity.evidences.all %}<a class="evidence-item" href="{{ evidence.file.url }}" target="_blank" rel="noopener">Lihat evidence{% if evidence.description %}: {{ evidence.description }}{% endif %}</a>{% endfor %}</div></li>{% endfor %}</ul></details>
+            {% endif %}
+
+            {% if not a.is_mine %}
+                {% if task.peer_review_open %}
+                <details class="peer-review-box">
+                <summary>{% if a.my_review %}Edit peer review anonim{% else %}Beri peer review anonim{% endif %}<span class="review-action-label">0-100</span></summary>
+                    <div class="review-intro"><strong>Waktunya memberi peer review</strong><span>Anonim dan hanya untuk membantu membaca kontribusi tim dengan lebih adil.</span></div>
+                    <form class="peer-review-form" method="POST" action="{% url 'participation:submit_peer_review' a.id %}">
+                        {% csrf_token %}
+                        <div class="review-form-section"><span class="review-section-label">TENTANG ANGGOTA INI</span><div><label for="review-score-{{ a.id }}">Skor peer review (0-100)</label><input id="review-score-{{ a.id }}" type="number" name="score" min="0" max="100" value="{% if a.my_review %}{{ a.my_review.score }}{% else %}80{% endif %}" required></div><div><label for="review-work-{{ a.id }}">Menurutmu, dia mengerjakan apa?</label><textarea id="review-work-{{ a.id }}" name="work_description" rows="3" maxlength="2000" required>{% if a.my_review %}{{ a.my_review.work_description }}{% endif %}</textarea></div></div>
+                        <div class="review-form-section"><label for="review-message-{{ a.id }}">Ada yang ingin disampaikan?</label><textarea id="review-message-{{ a.id }}" name="message" rows="2" maxlength="1000">{% if a.my_review %}{{ a.my_review.message }}{% endif %}</textarea></div>
+                        <button type="submit" class="button button-primary button-small">Simpan peer review anonim</button>
+                    </form>
+                </details>
+                {% elif task.peer_review_waiting %}
+                <div class="peer-review-locked"><strong>Peer review dibuka setelah deadline tugas.</strong><span>Deadline tugas: <em class="deadline-accent">{{ task.deadline|date:"d M Y, H:i" }}</em></span></div>
+                {% elif task.peer_review_closed %}
+                <div class="peer-review-locked is-closed"><strong>Periode peer review sudah ditutup.</strong><span>Deadline peer review: <em class="deadline-accent">{{ task.review_deadline|date:"d M Y, H:i" }}</em></span></div>
+                {% else %}
+                <div class="peer-review-locked"><strong>Peer review belum tersedia.</strong><span>Tugas perlu memiliki deadline terlebih dahulu.</span></div>
+                {% endif %}
+            {% endif %}
+
+            {% if a.is_mine and a.review_count %}
+            <details class="peer-review-summary" open>
+                <summary>Peer review rekan <span class="review-score-pill">{{ a.review_average }} / 100</span></summary>
+                <p class="review-note">{{ a.review_count }} anggota memberikan peer review anonim.</p>
+                <div class="anonymous-feedback-list">{% for review in a.peer_review_items %}<article class="anonymous-feedback"><strong>{{ review.score }} / 100</strong><p>{{ review.work_description }}</p>{% if review.message %}<span>{{ review.message }}</span>{% endif %}</article>{% endfor %}</div>
+            </details>
             {% endif %}
         </div>
         {% empty %}<p class="muted">Belum ada anggota yang ditugaskan.</p>{% endfor %}
