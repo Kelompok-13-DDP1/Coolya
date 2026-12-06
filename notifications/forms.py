@@ -18,18 +18,19 @@ class ReminderForm(forms.ModelForm):
         model = Reminder
         fields = ["title", "phone_number", "remind_at", "consent"]
         labels = {
-            "title": "Nama pengingat",
+            "title": "Isi pesan pengingat",
             "phone_number": "Nomor WhatsApp",
             "consent": "Saya setuju menerima pengingat ini melalui WhatsApp",
         }
         help_texts = {
+            "title": "Pesan ini akan masuk ke template WhatsApp. Periksa dan edit draf AI sebelum menyimpan.",
             "phone_number": "Pakai format internasional, misalnya +6281234567890.",
         }
 
     def clean_title(self):
         title = self.cleaned_data["title"].strip()
         if not title:
-            raise forms.ValidationError("Nama pengingat tidak boleh kosong.")
+            raise forms.ValidationError("Isi pesan pengingat tidak boleh kosong.")
         return title
 
     def clean_phone_number(self):
