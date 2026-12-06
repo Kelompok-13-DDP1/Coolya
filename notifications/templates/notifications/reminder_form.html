@@ -7,7 +7,7 @@
     <title>
       {% if reminder %}Ubah{% else %}Buat{% endif %} pengingat · CoolYa!
     </title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5" />
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=6" />
   </head>
   <body>
     <header class="site-header">
@@ -42,7 +42,39 @@
         </p>
 
         <form method="post" class="form-stack">
-          {% csrf_token %} {{ form.non_field_errors }} {% for field in form %}
+          {% csrf_token %} {{ form.non_field_errors }}
+          {% for field in form %}
+            {% if field.name == "title" %}
+              <div class="ai-reminder-helper">
+                <label for="ai-prompt">Topik atau catatan untuk AI</label>
+                <textarea
+                  id="ai-prompt"
+                  maxlength="500"
+                  rows="3"
+                  placeholder="Contoh: ingatkan aku mengumpulkan laporan kelompok hari Jumat"
+                ></textarea>
+                <div class="ai-reminder-actions">
+                  <button
+                    class="button button-quiet button-small"
+                    type="button"
+                    id="generate-reminder-text"
+                    data-generate-url="{% url 'notifications:generate_text' %}"
+                  >
+                    Buatkan teks dengan AI
+                  </button>
+                  <span
+                    class="ai-helper-status"
+                    id="ai-helper-status"
+                    role="status"
+                    aria-live="polite"
+                  ></span>
+                </div>
+                <small class="helptext">
+                  Catatan dikirim ke Gemini. Pada free tier, Google dapat memakai isinya
+                  untuk meningkatkan produk; jangan masukkan data pribadi.
+                </small>
+              </div>
+            {% endif %}
           <p>
             {{ field.label_tag }} {{ field }} {% if field.help_text %}<span
               class="helptext"
@@ -71,5 +103,6 @@
       <span>CoolYa!</span>
       <span>Periksa nomor dan waktu sebelum menyimpan.</span>
     </footer>
+    <script src="{% static 'js/reminder_ai.js' %}" defer></script>
   </body>
 </html>
