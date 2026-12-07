@@ -11,21 +11,7 @@
 
 <body class="{% block body_class %}participation-body{% endblock %}">
 
-<header class="site-header">
-    <a class="brand" href="/">
-        <span class="brand-mark">C</span>
-        <span>CoolYa!</span>
-    </a>
-
-    <nav class="main-nav">
-        <a href="/">Beranda</a>
-        <a class="is-active" href="{% url 'participation:dashboard' %}">Kelompok</a>
-    </nav>
-
-    <div class="account-nav">
-        <span class="account-name">{{ request.user.username }}</span>
-    </div>
-</header>
+{% include "core/site_header.html" %}
 
 <main class="page-wrap">
 

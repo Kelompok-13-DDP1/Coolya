@@ -8,12 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/">
-        <span class="brand-mark">C</span><span>CoolYa!</span>
-      </a>
-      <nav class="main-nav"><a href="/">Beranda</a></nav>
-    </header>
+    {% include "core/site_header.html" %}
 
     <main class="page-wrap">
       <section class="form-shell narrow">

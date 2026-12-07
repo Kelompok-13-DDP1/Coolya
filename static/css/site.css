@@ -119,6 +119,39 @@ h3 {
   color: #5b6d66;
   font-size: 0.9rem;
 }
+.main-nav a.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+.main-nav a {
+  position: relative;
+}
+.nav-indicator {
+  position: absolute;
+  right: 0;
+  bottom: -16px;
+  left: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: #d9f36e;
+  view-transition-name: nav-indicator;
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(nav-indicator) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(nav-indicator),
+::view-transition-new(nav-indicator) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(nav-indicator) {
+    animation-duration: 0s;
+  }
+}
 .main-nav a:hover,
 .back-link:hover,
 .form-foot a:hover {
@@ -1150,6 +1183,9 @@ h3 {
     padding: 5px 0 2px;
     white-space: nowrap;
   }
+  .main-nav .nav-indicator {
+    bottom: -8px;
+  }
   .account-nav {
     margin-left: auto;
   }
@@ -1277,7 +1313,6 @@ h3 {
   }
 }
 
-.site-header,
 .hero-copy,
 .hero-art,
 .section-heading,
@@ -2184,7 +2219,6 @@ kbd {
     border-radius: 8px;
   }
 }
-
 
 .ai-reminder-helper {
   display: grid;

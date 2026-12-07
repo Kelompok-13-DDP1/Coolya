@@ -8,22 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5">
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="/">
-            <span class="brand-mark">C</span><span>CoolYa!</span>
-        </a>
-        <nav class="main-nav">
-            <a href="/">Beranda</a>
-            <a href="{% url 'notifications:list' %}">Pengingat</a>
-        </nav>
-        <div class="account-nav">
-            <span class="account-name">Halo, {{ request.user.username }}</span>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="button button-quiet button-small" type="submit">Keluar</button>
-            </form>
-        </div>
-    </header>
+    {% include "core/site_header.html" %}
 
     <main class="page-wrap">
         {% if messages %}

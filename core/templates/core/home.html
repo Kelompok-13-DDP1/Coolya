@@ -8,42 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/">
-        <span class="brand-mark">C</span>
-        <span>CoolYa!</span>
-      </a>
-
-      <nav class="main-nav">
-        <a href="#fitur">Fitur</a>
-        <a href="/notifikasi">Notif</a>
-        <a href="{% url 'lost_found:list' %}">Lost & Found</a>
-        <a href="/participation">Kerkom</a>
-        <a href="{% url 'games:index' %}">Game</a>
-        <a href="#tentang">Tentang</a>
-      </nav>
-
-      <div class="account-nav">
-        {% if user.is_authenticated %}
-        <span>{{ user.username }}</span>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button class="button button-quiet button-small" type="submit">
-            Keluar
-          </button>
-        </form>
-        {% else %}
-        <a class="button button-quiet button-small" href="{% url 'login' %}"
-          >Masuk</a
-        >
-        <a
-          class="button button-primary button-small"
-          href="{% url 'register' %}"
-          >Daftar</a
-        >
-        {% endif %}
-      </div>
-    </header>
+    {% include "core/site_header.html" %}
 
     <main class="page-wrap">
       <section class="hero" id="tentang">

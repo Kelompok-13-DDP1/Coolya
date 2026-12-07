@@ -12,17 +12,7 @@
 
 <body>
 
-<header class="site-header">
-    <a class="brand" href="/">
-        <span class="brand-mark">C</span>
-        <span>CoolYa!</span>
-    </a>
-
-    <nav class="main-nav">
-        <a href="/">Beranda</a>
-        <a class="is-active" href="{% url 'participation:dashboard' %}">Kelompok</a>
-    </nav>
-</header>
+{% include "core/site_header.html" %}
 
 <main class="dashboard-page">
 

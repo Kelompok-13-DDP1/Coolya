@@ -14,15 +14,7 @@
   </head>
 
   <body>
-    <header class="site-header">
-      <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark" aria-hidden="true">C</span>
-        <span>CoolYa!</span>
-      </a>
-      <nav class="main-nav" aria-label="Navigasi utama">
-        <a href="{% url 'games:index' %}">Semua game</a>
-      </nav>
-    </header>
+    {% include "core/site_header.html" %}
 
     <main class="page-wrap">
       <a class="back-link" href="{% url 'games:index' %}">← Semua game</a>

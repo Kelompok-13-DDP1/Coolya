@@ -9,15 +9,7 @@
   </head>
 
   <body>
-    <header class="site-header">
-      <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark">C</span>
-        <span>CoolYa!</span>
-      </a>
-      <nav class="main-nav">
-        <a href="{% url 'home' %}">Beranda</a>
-      </nav>
-    </header>
+    {% include "core/site_header.html" %}
 
     <main class="page-wrap">
       <section class="section-heading">
@@ -56,8 +48,8 @@
         </article>
       </section>
 
-      {% include "games/_leaderboard.html" %}
-      {% include "games/_puzzle_leaderboard.html" %}
+      {% include "games/_leaderboard.html" %} {% include
+      "games/_puzzle_leaderboard.html" %}
     </main>
 
     <footer class="site-footer">
