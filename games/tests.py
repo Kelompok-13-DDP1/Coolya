@@ -21,6 +21,10 @@ class BlockPuzzleTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Leaderboard puzzle blok")
+        self.assertNotContains(
+            response,
+            '{% include "games/_puzzle_leaderboard.html" %}',
+        )
 
 
 class BlockPuzzleScoreTests(TestCase):

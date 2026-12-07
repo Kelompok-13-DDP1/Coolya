@@ -2,10 +2,51 @@
   const nav = document.querySelector(".main-nav");
   if (!nav) return;
 
-  const duration = 120;
+  const themeToggle = document.querySelector("[data-theme-toggle]");
+  const themeIcon = themeToggle?.querySelector(".theme-toggle-icon");
+  const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
+  const currentTheme = document.documentElement.dataset.theme === "dark";
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
+
+  const updateThemeButton = (isDark) => {
+    if (!themeToggle || !themeIcon || !themeLabel) return;
+    const nextMode = isDark ? "terang" : "gelap";
+    themeToggle.setAttribute("aria-label", `Aktifkan mode ${nextMode}`);
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.title = `Aktifkan mode ${nextMode}`;
+    themeToggle.classList.toggle("is-dark", isDark);
+    themeIcon.textContent = isDark ? "☀" : "☾";
+    themeLabel.textContent = isDark ? "Terang" : "Gelap";
+  };
+
+  updateThemeButton(currentTheme);
+  themeToggle?.addEventListener("click", () => {
+    const isDark = document.documentElement.dataset.theme !== "dark";
+    const theme = isDark ? "dark" : "light";
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = theme;
+      updateThemeButton(isDark);
+
+      try {
+        window.localStorage.setItem("coolya-theme", theme);
+      } catch (error) {
+        console.error("Could not save the theme preference.", error);
+      }
+    };
+
+    if (
+      !prefersReducedMotion.matches &&
+      typeof document.startViewTransition === "function"
+    ) {
+      document.startViewTransition(applyTheme);
+    } else {
+      applyTheme();
+    }
+  });
+
+  const duration = 120;
   const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
   let navigationPending = false;
 
