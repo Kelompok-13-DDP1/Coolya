@@ -125,6 +125,18 @@ h3 {
 }
 .main-nav a {
   position: relative;
+  font-weight: 400;
+  transition:
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-weight 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.main-nav a.is-transitioning-in {
+  color: var(--ink);
+  font-weight: 700;
+}
+.main-nav a.is-transitioning-out {
+  color: #5b6d66;
+  font-weight: 400;
 }
 .nav-indicator {
   position: absolute;
@@ -134,6 +146,7 @@ h3 {
   height: 4px;
   border-radius: 999px;
   background: #d9f36e;
+  transform-origin: left center;
   view-transition-name: nav-indicator;
 }
 @view-transition {
@@ -148,6 +161,9 @@ h3 {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  .main-nav a {
+    transition: none;
+  }
   ::view-transition-group(nav-indicator) {
     animation-duration: 0s;
   }
