@@ -2,7 +2,7 @@
   const nav = document.querySelector(".main-nav");
   if (!nav) return;
 
-  const duration = 320;
+  const duration = 120;
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
