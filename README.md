@@ -1,38 +1,211 @@
 # CoolYa!
 
-Website kerja kelompok dengan pengingat jadwal melalui WhatsApp dan bantuan AI untuk menyusun teks pengingat.
+CoolYa! adalah website untuk membantu mahasiswa mengatur kegiatan perkuliahan, membuat pengingat, dan bekerja sama dalam kelompok.
 
-## Menjalankan pengingat
+## Identitas kelompok
 
-1. Pasang dependensi dan jalankan migrasi database:
+| No. | Nama anggota | NPM |
+| --- | --- | --- |
+| 1 | [Lusiana Cendra Sari]      | [2606806553] |
+| 2 | [Joe Adrian]               | [2606748452] |
+| 3 | [Syabil Rifky Athallah]    | [2606888502] |
+| 4 | [Stevanus Herdi Pamungkas] | [2606806156] |
 
-       python -m pip install -r requirements.txt
-       python manage.py migrate
+## Fitur dan pembagian tugas
 
-2. Buat akun lokal jika belum punya:
+| Anggota | Fitur atau bagian yang dikerjakan |
+| --- | --- |
+| [Lusiana Cendra Sari]      | KerKool |
+| [Joe Adrian]               | Games |
+| [Syabil Rifky Athallah]    | Pengingat WhatsApp |
+| [Stevanus Herdi Pamungkas] | Lost & Found |
 
-       python manage.py createsuperuser
+## Fitur utama
 
-3. Jalankan website di satu terminal:
+### KerKool
 
-       python manage.py runserver
+KerKool adalah ruang kolaborasi kelompok. Fitur yang tersedia:
 
-4. Jalankan pemeriksa pengingat di terminal kedua setelah WhatsApp Cloud API dikonfigurasi:
+- Membuat kelompok dan bergabung menggunakan kode undangan.
+- Menambahkan anggota kelompok.
+- Membuat tugas dan menentukan anggota yang bertanggung jawab.
+- Memperbarui progres, catatan kontribusi pribadi, dan evidence pekerjaan.
+- Activity Log otomatis untuk progres, status, evidence, dan perubahan deadline.
+- Mengubah deadline tugas oleh pembuat tugas.
+- Deadline Peer Review setelah deadline tugas.
+- Peer Review anonim dengan skor 0-100 dan komentar kontribusi.
+- Self-review berupa catatan kontribusi pribadi tanpa skor.
 
-       python manage.py process_due_reminders --watch
+Halaman KerKool:
 
-   Pemeriksa melihat jadwal setiap 30 detik. Hentikan dengan Ctrl+C. Untuk melihat jumlah jadwal yang sudah jatuh tempo tanpa mengirim atau mengubah statusnya, jalankan python manage.py process_due_reminders --dry-run.
+```text
+http://127.0.0.1:8000/participation/
+```
 
-## Membuat teks pengingat dengan AI
+### Pengingat WhatsApp
 
-Di halaman Pengingat, tulis topik atau catatan singkat, lalu pilih Buatkan teks dengan AI. Hasilnya masuk ke kolom isi pesan dan masih bisa kamu edit sebelum disimpan. Catatan dikirim ke Gemini untuk dibuatkan draf. Gemini 3.7 Flash tercantum di free tier Google dengan kuota terbatas. Pada free tier, Google dapat menggunakan isi permintaan untuk meningkatkan produknya, jadi jangan masukkan data pribadi. Tanpa kunci API, kamu masih bisa menulis pesan sendiri dan menyimpan jadwal.
+Pengguna dapat membuat pengingat dengan judul, nomor WhatsApp, waktu pengiriman, dan persetujuan pengiriman. Status pengingat meliputi Menunggu, Sedang dikirim, Terkirim, Gagal, dan Dibatalkan.
 
-Salin .env.example menjadi .env, lalu isi GEMINI_API_KEY dengan kunci dari https://aistudio.google.com/apikey. Model default adalah gemini-3.7-flash; ubah GEMINI_MODEL jika ingin memakai model Gemini lain yang tersedia. Free tier memiliki batas kuota yang dapat berubah. Jangan commit atau membagikan file .env.
+Pengiriman pengingat menggunakan WhatsApp Cloud API melalui management command Django.
 
-## Menghubungkan WhatsApp Cloud API
+### Fitur lain
 
-Isi WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_API_VERSION, WHATSAPP_TEMPLATE_NAME, dan WHATSAPP_TEMPLATE_LANGUAGE di file .env dengan pengaturan dari akun Meta/WhatsApp Business Platform. Jangan commit token.
+- Beranda CoolYa! untuk mengakses fitur aplikasi.
+- Lost & Found untuk mengelola barang temuan dan serah terima.
+- Games untuk permainan sederhana dan leaderboard.
+- Admin Django untuk mengelola data lokal.
 
-Template pesan WhatsApp harus sudah disetujui dan memiliki dua nilai teks pada isi pesan: {{1}} untuk isi pesan pengingat dan {{2}} untuk waktu jadwal. Isi pesan AI maupun pesan yang ditulis sendiri dikirim sebagai nilai {{1}}; waktu dikirim sebagai {{2}}.
+## Persyaratan
 
-Tanpa pengaturan WhatsApp, halaman pengingat dan pembuatan draf AI tetap bisa dipakai, tetapi pengiriman yang jatuh tempo akan berstatus gagal. Setelah konfigurasi siap, pengingat gagal dapat dimasukkan kembali ke antrean lewat tombol Coba lagi.
+- Python 3.12 atau versi kompatibel dengan environment project.
+- Django 5.2.
+- SQLite untuk database lokal.
+- Akun Meta WhatsApp Business Platform jika ingin mengirim pengingat WhatsApp.
+
+Dependensi tersedia di [requirements.txt](requirements.txt).
+
+## Instalasi lokal
+
+1. Clone repository dan masuk ke folder project:
+
+   ```powershell
+   git clone <url-repository>
+   cd proyek-akhir-kelompok-13-ddp1-b
+   ```
+
+2. Buat dan aktifkan virtual environment:
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Pasang dependensi:
+
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
+
+4. Salin konfigurasi environment:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+5. Jalankan migration:
+
+   ```powershell
+   python manage.py migrate
+   ```
+
+6. Buat akun administrator jika diperlukan:
+
+   ```powershell
+   python manage.py createsuperuser
+   ```
+
+Jika virtual environment tidak diaktifkan, gunakan `\.venv\Scripts\python.exe` sebagai pengganti `python`.
+
+## Menjalankan website
+
+Jalankan server development dari folder yang berisi `manage.py`:
+
+```powershell
+python manage.py runserver
+```
+
+Buka alamat berikut di browser:
+
+| Halaman | URL |
+| --- | --- |
+| Beranda | `http://127.0.0.1:8000/` |
+| KerKool | `http://127.0.0.1:8000/participation/` |
+| Pengingat | `http://127.0.0.1:8000/notifikasi/` |
+| Lost & Found | `http://127.0.0.1:8000/lost-found/` |
+| Games | `http://127.0.0.1:8000/games/` |
+| Admin | `http://127.0.0.1:8000/admin/` |
+
+Sebagian halaman memerlukan login.
+
+## Konfigurasi WhatsApp Cloud API
+
+Isi file `.env` berdasarkan konfigurasi Meta WhatsApp Business Platform:
+
+```dotenv
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_API_VERSION=vXX.X
+WHATSAPP_TEMPLATE_NAME=
+WHATSAPP_TEMPLATE_LANGUAGE=
+```
+
+Jangan commit atau membagikan file `.env` dan access token.
+
+Template pesan WhatsApp harus sudah disetujui Meta dan memiliki dua parameter body:
+
+- `{{1}}` untuk judul pengingat.
+- `{{2}}` untuk waktu pengingat.
+
+Tanpa konfigurasi WhatsApp, halaman pengingat tetap dapat digunakan untuk membuat dan menyimpan jadwal. Pengiriman yang jatuh tempo akan gagal dengan keterangan konfigurasi yang sesuai. Pengingat gagal dapat dimasukkan kembali ke antrean melalui tombol **Coba lagi**.
+
+## Menjalankan pemeriksa pengingat
+
+Jalankan di terminal kedua setelah server aktif dan WhatsApp Cloud API selesai dikonfigurasi:
+
+```powershell
+python manage.py process_due_reminders --watch
+```
+
+Pemeriksa mengecek jadwal setiap 30 detik. Hentikan dengan `Ctrl+C`.
+
+Untuk pemeriksaan satu kali tanpa mengirim pesan atau mengubah status:
+
+```powershell
+python manage.py process_due_reminders --dry-run
+```
+
+Interval pemeriksaan dapat diubah, dengan batas minimal 5 detik:
+
+```powershell
+python manage.py process_due_reminders --watch --interval 60
+```
+
+## Alur KerKool
+
+1. Buka halaman KerKool.
+2. Buat kelompok baru atau masukkan kode undangan.
+3. Buat tugas dan pilih anggota yang bertanggung jawab.
+4. Anggota memperbarui progres, kontribusi pribadi, dan evidence.
+5. Activity Log mencatat perubahan yang terjadi.
+6. Setelah deadline tugas, anggota dapat memberikan Peer Review anonim selama periode review masih terbuka.
+7. Pembuat tugas dapat mengubah deadline jika ada perubahan jadwal dari dosen.
+
+## Testing dan pengembangan
+
+Periksa konfigurasi Django:
+
+```powershell
+python manage.py check
+```
+
+Jalankan test aplikasi participation:
+
+```powershell
+python manage.py test participation
+```
+
+Jika ada perubahan model, buat dan terapkan migration:
+
+```powershell
+python manage.py makemigrations
+python manage.py migrate
+```
+
+## Catatan keamanan
+
+- Jangan commit `.env`, access token, password, atau data pribadi.
+- Gunakan database dan credentials terpisah untuk pengembangan lokal.
+- Gunakan template WhatsApp yang sudah disetujui Meta.
+- Jangan memasukkan data sensitif ke layanan pihak ketiga yang belum disetujui tim.
+
+> Catatan: integrasi Gemini/AI belum tersedia pada source code saat ini, sehingga belum dicantumkan sebagai fitur aktif.
