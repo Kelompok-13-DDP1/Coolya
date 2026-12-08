@@ -76,10 +76,26 @@ Lost & Found membantu pengguna melaporkan barang hilang atau ditemukan, lalu men
 
 - Python 3.12 atau versi kompatibel dengan environment project.
 - Django 5.2.
-- SQLite untuk database lokal.
+- Project Supabase dengan database PostgreSQL.
 - Akun Meta WhatsApp Business Platform jika ingin mengirim pengingat WhatsApp.
 
 Dependensi tersedia di [requirements.txt](requirements.txt).
+
+## Konfigurasi database Supabase
+
+Aplikasi menggunakan PostgreSQL dari Supabase. Setelah menyalin `.env.example` menjadi `.env`, isi variabel database berdasarkan **Connect** di Supabase Dashboard. Untuk Transaction Pooler, gunakan host pooler, port `6543`, dan username dengan format `postgres.<project-ref>`. `DB_PASSWORD` adalah password database Supabase, bukan password akun Supabase atau API key.
+
+Variabel yang perlu diisi:
+
+```dotenv
+DB_NAME=postgres
+DB_USER=postgres.<project-ref>
+DB_PASSWORD=<password-database-supabase>
+DB_HOST=<host-transaction-pooler>
+DB_PORT=6543
+```
+
+Ganti semua nilai contoh dengan nilai dari project Supabase milikmu. Jangan menaruh password atau kredensial asli di README, dan jangan commit file `.env` ke GitHub.
 
 ## Instalasi lokal
 
@@ -103,19 +119,25 @@ Dependensi tersedia di [requirements.txt](requirements.txt).
    python -m pip install -r requirements.txt
    ```
 
-4. Salin konfigurasi environment:
+4. Salin konfigurasi environment, lalu isi konfigurasi Supabase seperti dijelaskan di bagian **Konfigurasi database Supabase**:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-5. Jalankan migration:
+5. Uji koneksi database:
+
+   ```powershell
+   python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('Supabase connected')"
+   ```
+
+6. Jalankan migration:
 
    ```powershell
    python manage.py migrate
    ```
 
-6. Buat akun administrator jika diperlukan:
+7. Buat akun administrator jika diperlukan:
 
    ```powershell
    python manage.py createsuperuser
