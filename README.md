@@ -1,8 +1,8 @@
 # CoolYa!
 
-CoolYa! adalah website untuk membantu mahasiswa mengatur kegiatan perkuliahan, membuat pengingat, dan bekerja sama dalam kelompok.
+CoolYa! adalah platform digital untuk membantu mahasiswa mengelola aktivitas perkuliahan dan bekerja sama dalam kelompok secara lebih teratur. CoolYa! menyediakan fitur KerKool untuk membuat kelompok, membagi tugas, memantau progres, mengunggah evidence, mencatat Activity Log, serta melakukan Peer Review dan kontribusi pribadi. Selain itu, CoolYa! juga dilengkapi fitur pengingat jadwal melalui WhatsApp, Lost & Found, dan Games untuk mendukung kebutuhan mahasiswa dalam satu website.
 
-## Identitas kelompok
+## Kelompok 13 | DDP 1 - B
 
 | No. | Nama anggota | NPM |
 | --- | --- | --- |
