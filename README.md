@@ -6,19 +6,19 @@ CoolYa! adalah website untuk membantu mahasiswa mengatur kegiatan perkuliahan, m
 
 | No. | Nama anggota | NPM |
 | --- | --- | --- |
-| 1 | [Lusiana Cendra Sari]      | [2606806553] |
-| 2 | [Joe Adrian]               | [2606748452] |
-| 3 | [Syabil Rifky Athallah]    | [2606888502] |
-| 4 | [Stevanus Herdi Pamungkas] | [2606806156] |
+| 1 | Lusiana Cendra Sari      | [2606806553] |
+| 2 | Joe Adrian               | [2606748452] |
+| 3 | Syabil Rifky Athallah    | [2606888502] |
+| 4 | Stevanus Herdi Pamungkas | [2606806156] |
 
 ## Fitur dan pembagian tugas
 
 | Anggota | Fitur atau bagian yang dikerjakan |
 | --- | --- |
-| [Lusiana Cendra Sari]      | KerKool |
-| [Joe Adrian]               | Games |
-| [Syabil Rifky Athallah]    | Pengingat WhatsApp |
-| [Stevanus Herdi Pamungkas] | Lost & Found |
+| Lusiana Cendra Sari      | KerKool |
+| Joe Adrian               | Games |
+| Syabil Rifky Athallah    | Pengingat WhatsApp |
+| Stevanus Herdi Pamungkas | Lost & Found |
 
 ## Fitur utama
 
