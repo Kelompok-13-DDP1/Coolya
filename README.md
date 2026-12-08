@@ -41,19 +41,9 @@ Halaman KerKool:
 ```text
 http://127.0.0.1:8000/participation/
 ```
-
+### Games
 ### Pengingat WhatsApp
-
-Pengguna dapat membuat pengingat dengan judul, nomor WhatsApp, waktu pengiriman, dan persetujuan pengiriman. Status pengingat meliputi Menunggu, Sedang dikirim, Terkirim, Gagal, dan Dibatalkan.
-
-Pengiriman pengingat menggunakan WhatsApp Cloud API melalui management command Django.
-
-### Fitur lain
-
-- Beranda CoolYa! untuk mengakses fitur aplikasi.
-- Lost & Found untuk mengelola barang temuan dan serah terima.
-- Games untuk permainan sederhana dan leaderboard.
-- Admin Django untuk mengelola data lokal.
+### Lost & Found
 
 ## Persyaratan
 
