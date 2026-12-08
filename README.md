@@ -42,8 +42,35 @@ Halaman KerKool:
 http://127.0.0.1:8000/participation/
 ```
 ### Games
+
+Games menyediakan aktivitas singkat untuk dimainkan dan mencatat hasil permainan pada leaderboard.
+
+- Game mengetik: mengetik mengikuti teks yang tersedia dalam waktu tertentu. Hasil permainan disimpan dan ditampilkan pada leaderboard.
+- Puzzle blok 4×4: menyusun lima piece di papan sebelum waktu habis. Hasil penyelesaian dicatat pada leaderboard puzzle.
+
 ### Pengingat WhatsApp
+
+Pengguna dapat membuat pengingat jadwal yang dikirim melalui WhatsApp Cloud API. Pengingat yang sudah tersimpan diproses oleh worker notifikasi.
+
+- Membuat dan mengubah jadwal pengingat.
+- Melihat status pengiriman pengingat.
+- Memasukkan pengingat yang gagal kembali ke antrean melalui tombol Coba lagi.
+
+Bantuan AI untuk menulis pengingat
+
+Pengguna dapat menulis topik atau catatan singkat dan meminta Gemini membuat draf pesan WhatsApp. Draf tersebut masuk ke kolom pesan dan masih dapat diedit sebelum disimpan.
+
+Bantuan AI memerlukan GEMINI_API_KEY. Tanpa key, pengguna tetap dapat menulis pesan pengingat sendiri. Jangan masukkan informasi pribadi atau sensitif ke dalam catatan yang dikirim ke AI.
+
 ### Lost & Found
+
+Lost & Found membantu pengguna melaporkan barang hilang atau ditemukan, lalu mengelola proses pengembaliannya.
+
+- Membuat laporan barang hilang atau ditemukan.
+- Mencari dan menyaring laporan barang.
+- Melihat detail laporan dan status barang.
+- Mengatur serah terima menggunakan kode konfirmasi.
+- Mengajukan atau menanggapi sengketa serah terima sesuai alur aplikasi.
 
 ## Persyaratan
 
