@@ -44,9 +44,8 @@ DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".vercel.app"]
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://coolya.vercel.app",
     origin.strip()
-    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "https://coolya.vercel.app").split(",")
     if origin.strip()
     
 ]
