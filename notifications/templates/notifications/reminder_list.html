@@ -22,8 +22,8 @@
         <section class="page-heading">
             <div>
                 <p class="eyebrow">PENGINGAT PRIBADI</p>
-                <h1>Jadwal ke WhatsApp</h1>
-                <p class="muted">Atur pengingat dan lihat statusnya di sini.</p>
+                <h1>Jadwal pengingat</h1>
+                <p class="muted">Simpan dan kelola jadwal pengingat pribadimu.</p>
             </div>
             <a class="button button-primary" href="{% url 'notifications:create' %}">
                 Buat pengingat <span aria-hidden="true">↗</span>
@@ -46,10 +46,6 @@
                             </span>
                         </div>
                         <p>{{ reminder.remind_at|date:"l, d F Y · H:i" }} WIB</p>
-                        <small>Dikirim ke {{ reminder.phone_number }}</small>
-                        {% if reminder.status == "failed" and reminder.last_error %}
-                            <small class="error-text">{{ reminder.last_error }}</small>
-                        {% endif %}
                     </div>
 
                     {% if reminder.status == "pending" %}
@@ -60,11 +56,6 @@
                                 <button class="button button-quiet button-small" type="submit">Batalkan</button>
                             </form>
                         </div>
-                    {% elif reminder.status == "failed" %}
-                        <form method="post" action="{% url 'notifications:retry' reminder.pk %}">
-                            {% csrf_token %}
-                            <button class="button button-quiet button-small" type="submit">Coba lagi</button>
-                        </form>
                     {% endif %}
                 </article>
             {% empty %}
@@ -80,7 +71,7 @@
 
     <footer class="site-footer">
         <span>CoolYa!</span>
-        <span>Pengingatmu hanya terlihat oleh akunmu.</span>
+        <span>Jadwalmu hanya terlihat oleh akunmu; notifikasi otomatis tidak dikirim.</span>
     </footer>
 </body>
 </html>

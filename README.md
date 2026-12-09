@@ -1,6 +1,6 @@
 # CoolYa!
 
-CoolYa! adalah platform digital untuk membantu mahasiswa mengelola aktivitas perkuliahan dan bekerja sama dalam kelompok secara lebih teratur. CoolYa! menyediakan fitur KerKool untuk membuat kelompok, membagi tugas, memantau progres, mengunggah evidence, mencatat Activity Log, serta melakukan Peer Review dan kontribusi pribadi. Selain itu, CoolYa! juga dilengkapi fitur pengingat jadwal melalui WhatsApp, Lost & Found, dan Games untuk mendukung kebutuhan mahasiswa dalam satu website.
+CoolYa! adalah platform digital untuk membantu mahasiswa mengelola aktivitas perkuliahan dan bekerja sama dalam kelompok secara lebih teratur. CoolYa! menyediakan fitur KerKool untuk membuat kelompok, membagi tugas, memantau progres, mengunggah evidence, mencatat Activity Log, serta melakukan Peer Review dan kontribusi pribadi. Selain itu, CoolYa! juga dilengkapi fitur jadwal pengingat pribadi, Lost & Found, dan Games untuk mendukung kebutuhan mahasiswa dalam satu website.
 
 ## Kelompok 13 | DDP 1 - B
 
@@ -17,7 +17,7 @@ CoolYa! adalah platform digital untuk membantu mahasiswa mengelola aktivitas per
 | --- | --- |
 | Lusiana Cendra Sari      | KerKool |
 | Joe Adrian               | Games |
-| Syabil Rifky Athallah    | Pengingat WhatsApp |
+| Syabil Rifky Athallah    | Pengingat jadwal |
 | Stevanus Herdi Pamungkas | Lost & Found |
 
 ## Fitur utama
@@ -48,19 +48,19 @@ Games menyediakan aktivitas singkat untuk dimainkan dan mencatat hasil permainan
 - Game mengetik: mengetik mengikuti teks yang tersedia dalam waktu tertentu. Hasil permainan disimpan dan ditampilkan pada leaderboard.
 - Puzzle blok 4×4: menyusun lima piece di papan sebelum waktu habis. Hasil penyelesaian dicatat pada leaderboard puzzle.
 
-### Pengingat WhatsApp
+### Pengingat jadwal
 
-Pengguna dapat membuat pengingat jadwal yang dikirim melalui WhatsApp Cloud API. Pengingat yang sudah tersimpan diproses oleh worker notifikasi.
+Pengguna dapat menyimpan jadwal pengingat pribadi dan mengelola jadwal tersebut dari akunnya.
 
-- Membuat dan mengubah jadwal pengingat.
-- Melihat status pengiriman pengingat.
-- Memasukkan pengingat yang gagal kembali ke antrean melalui tombol Coba lagi.
+- Membuat, mengubah, dan membatalkan jadwal pengingat.
+- Melihat jadwal yang tersimpan di halaman pengingat.
+- Jadwal hanya disimpan di aplikasi; notifikasi otomatis maupun pesan WhatsApp tidak dikirim.
 
-Bantuan AI untuk menulis pengingat
+**Bantuan AI untuk menulis pengingat**
 
-Pengguna dapat menulis topik atau catatan singkat dan meminta Gemini membuat draf pesan WhatsApp. Draf tersebut masuk ke kolom pesan dan masih dapat diedit sebelum disimpan.
+Pengguna dapat menulis topik atau catatan singkat dan meminta Gemini membuat draf pengingat. Draf tersebut masuk ke kolom isi dan masih dapat diedit sebelum disimpan.
 
-Bantuan AI memerlukan GEMINI_API_KEY. Tanpa key, pengguna tetap dapat menulis pesan pengingat sendiri. Jangan masukkan informasi pribadi atau sensitif ke dalam catatan yang dikirim ke AI.
+Bantuan AI memerlukan `GEMINI_API_KEY`. Tanpa key, pengguna tetap dapat menulis isi pengingat sendiri. Jangan masukkan informasi pribadi atau sensitif ke dalam catatan yang dikirim ke AI.
 
 ### Lost & Found
 
@@ -77,7 +77,6 @@ Lost & Found membantu pengguna melaporkan barang hilang atau ditemukan, lalu men
 - Python 3.12 atau versi kompatibel dengan environment project.
 - Django 5.2.
 - Project Supabase dengan database PostgreSQL.
-- Akun Meta WhatsApp Business Platform jika ingin mengirim pengingat WhatsApp.
 
 Dependensi tersedia di [requirements.txt](requirements.txt).
 
@@ -159,55 +158,12 @@ Buka alamat berikut di browser:
 | --- | --- |
 | Beranda | `http://127.0.0.1:8000/` |
 | KerKool | `http://127.0.0.1:8000/participation/` |
-| Pengingat | `http://127.0.0.1:8000/notifikasi/` |
+| Jadwal pengingat | `http://127.0.0.1:8000/notifikasi/` |
 | Lost & Found | `http://127.0.0.1:8000/lost-found/` |
 | Games | `http://127.0.0.1:8000/games/` |
 | Admin | `http://127.0.0.1:8000/admin/` |
 
 Sebagian halaman memerlukan login.
-
-## Konfigurasi WhatsApp Cloud API
-
-Isi file `.env` berdasarkan konfigurasi Meta WhatsApp Business Platform:
-
-```dotenv
-WHATSAPP_ACCESS_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
-WHATSAPP_API_VERSION=vXX.X
-WHATSAPP_TEMPLATE_NAME=
-WHATSAPP_TEMPLATE_LANGUAGE=
-```
-
-Jangan commit atau membagikan file `.env` dan access token.
-
-Template pesan WhatsApp harus sudah disetujui Meta dan memiliki dua parameter body:
-
-- `{{1}}` untuk judul pengingat.
-- `{{2}}` untuk waktu pengingat.
-
-Tanpa konfigurasi WhatsApp, halaman pengingat tetap dapat digunakan untuk membuat dan menyimpan jadwal. Pengiriman yang jatuh tempo akan gagal dengan keterangan konfigurasi yang sesuai. Pengingat gagal dapat dimasukkan kembali ke antrean melalui tombol **Coba lagi**.
-
-## Menjalankan pemeriksa pengingat
-
-Jalankan di terminal kedua setelah server aktif dan WhatsApp Cloud API selesai dikonfigurasi:
-
-```powershell
-python manage.py process_due_reminders --watch
-```
-
-Pemeriksa mengecek jadwal setiap 30 detik. Hentikan dengan `Ctrl+C`.
-
-Untuk pemeriksaan satu kali tanpa mengirim pesan atau mengubah status:
-
-```powershell
-python manage.py process_due_reminders --dry-run
-```
-
-Interval pemeriksaan dapat diubah, dengan batas minimal 5 detik:
-
-```powershell
-python manage.py process_due_reminders --watch --interval 60
-```
 
 ## Alur KerKool
 
@@ -244,7 +200,4 @@ python manage.py migrate
 
 - Jangan commit `.env`, access token, password, atau data pribadi.
 - Gunakan database dan credentials terpisah untuk pengembangan lokal.
-- Gunakan template WhatsApp yang sudah disetujui Meta.
 - Jangan memasukkan data sensitif ke layanan pihak ketiga yang belum disetujui tim.
-
-> Catatan: integrasi Gemini/AI belum tersedia pada source code saat ini, sehingga belum dicantumkan sebagai fitur aktif.

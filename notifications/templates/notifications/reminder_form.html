@@ -18,7 +18,7 @@
       >
 
       <section class="form-shell narrow">
-        <p class="eyebrow">JADWAL WHATSAPP</p>
+        <p class="eyebrow">PENGINGAT PRIBADI</p>
         <h1>{% if reminder %}Ubah pengingat{% else %}Atur jadwal{% endif %}</h1>
         <p class="muted">
           Waktu yang dimasukkan memakai waktu Indonesia Barat (WIB).
@@ -76,15 +76,14 @@
           </div>
         </form>
         <p class="form-hint">
-          Pengingat akan dikirim setelah worker notifikasi berjalan dan WhatsApp
-          Cloud API sudah dikonfigurasi.
+          Jadwal hanya disimpan di akunmu dan tidak mengirim notifikasi otomatis.
         </p>
       </section>
     </main>
 
     <footer class="site-footer">
       <span>CoolYa!</span>
-      <span>Periksa nomor dan waktu sebelum menyimpan.</span>
+      <span>Periksa isi dan waktu sebelum menyimpan.</span>
     </footer>
     <script src="{% static 'js/reminder_ai.js' %}" defer></script>
   </body>

@@ -16,15 +16,12 @@ class ReminderForm(forms.ModelForm):
 
     class Meta:
         model = Reminder
-        fields = ["title", "phone_number", "remind_at", "consent"]
+        fields = ["title", "remind_at"]
         labels = {
-            "title": "Isi pesan pengingat",
-            "phone_number": "Nomor WhatsApp",
-            "consent": "Saya setuju menerima pengingat ini melalui WhatsApp",
+            "title": "Isi pengingat",
         }
         help_texts = {
-            "title": "Pesan ini akan masuk ke template WhatsApp. Periksa dan edit draf AI sebelum menyimpan.",
-            "phone_number": "Pakai format internasional, misalnya +6281234567890.",
+            "title": "Tulis hal yang ingin kamu ingat.",
         }
 
     def clean_title(self):
@@ -33,32 +30,8 @@ class ReminderForm(forms.ModelForm):
             raise forms.ValidationError("Isi pesan pengingat tidak boleh kosong.")
         return title
 
-    def clean_phone_number(self):
-        phone_number = self.cleaned_data["phone_number"].strip()
-        phone_number = phone_number.replace(" ", "").replace("-", "")
-        phone_number = phone_number.replace("(", "").replace(")", "")
-
-        if not phone_number.startswith("+") or not phone_number[1:].isdigit():
-            raise forms.ValidationError(
-                "Gunakan format internasional, misalnya +6281234567890."
-            )
-        if not 8 <= len(phone_number[1:]) <= 15 or phone_number[1] == "0":
-            raise forms.ValidationError("Nomor WhatsApp tidak valid.")
-
-        return phone_number
-
     def clean_remind_at(self):
         remind_at = self.cleaned_data["remind_at"]
         if remind_at <= timezone.now():
             raise forms.ValidationError("Pilih waktu yang masih akan datang.")
         return remind_at
-
-    def clean_consent(self):
-        consent = self.cleaned_data.get("consent")
-
-        if not consent:
-            raise forms.ValidationError(
-                "Persetujuan diperlukan sebelum pengingat bisa dibuat."
-            )
-
-        return consent

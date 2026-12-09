@@ -121,19 +121,3 @@ def reminder_cancel(request, pk):
     reminder.save(update_fields=["status"])
     messages.success(request, "Pengingat dibatalkan.")
     return redirect("notifications:list")
-
-
-@login_required
-@require_POST
-def reminder_retry(request, pk):
-    reminder = get_object_or_404(
-        Reminder,
-        pk=pk,
-        user=request.user,
-        status=Reminder.FAILED,
-    )
-    reminder.status = Reminder.PENDING
-    reminder.last_error = ""
-    reminder.save(update_fields=["status", "last_error"])
-    messages.success(request, "Pengingat dimasukkan kembali ke antrean.")
-    return redirect("notifications:list")

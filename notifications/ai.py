@@ -25,7 +25,7 @@ class ReminderTextGenerationError(Exception):
 
 
 def generate_reminder_text(topic):
-    """Create a short Indonesian WhatsApp reminder draft from a user's notes."""
+    """Create a short Indonesian reminder draft from a user's notes."""
     env_path = settings.BASE_DIR / ".env"
     load_dotenv(env_path)
 
@@ -50,7 +50,7 @@ def generate_reminder_text(topic):
         )
 
     instruction = (
-        "Tulis tepat satu kalimat pengingat WhatsApp dalam bahasa Indonesia. "
+        "Tulis tepat satu kalimat pengingat dalam bahasa Indonesia. "
         "Panjang maksimal 120 karakter. Gunakan hanya informasi dari topik "
         "pengguna; jangan mengarang tanggal, waktu, nama, atau fakta lain. "
         "Jangan tambahkan tanda kutip, judul, penjelasan, atau format Markdown. "
